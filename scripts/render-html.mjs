@@ -5,7 +5,7 @@
  *   - 主体：各框架本周更新（中文内容，读 weekly/<周>.zh.json）
  *   - 趋势：单个多折线图（log 纵轴，各框架分别着色并标注最新值）
  *   - 摘要条 + 本期要点 + 页脚
- * 产出：assets/weekly-infographic.html
+ * 产出：output/weekly-infographic.html
  *
  * 用法：node scripts/render-html.mjs
  */
@@ -18,7 +18,7 @@ const ROOT = join(__dirname, '..');
 const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
 const WEEKLY_DIR = join(ROOT, 'weekly');
-const ASSETS = join(ROOT, 'assets');
+const OUTPUT = join(ROOT, 'output');
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const num = (n) => (n == null ? '—' : Number(n).toLocaleString('en-US'));
@@ -32,7 +32,7 @@ async function latestFile(dir, prefix) {
 
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  await mkdir(ASSETS, { recursive: true });
+  await mkdir(OUTPUT, { recursive: true });
   const frameMap = Object.fromEntries(config.frameworks.map((f) => [f.id, f]));
 
   const relFile = await latestFile(DATA_DIR, 'releases-');
@@ -193,7 +193,7 @@ async function main() {
     <footer><span>数据来源：GitHub Releases / npm downloads / GitHub Stars · 生成于 ${esc(date)}</span><span>第 ${esc(week)} 周</span></footer>
   </body></html>`;
 
-  const out = join(ASSETS, 'weekly-infographic.html');
+  const out = join(OUTPUT, 'weekly-infographic.html');
   await writeFile(out, html, 'utf8');
   console.log(`已写入 ${out}`);
 }

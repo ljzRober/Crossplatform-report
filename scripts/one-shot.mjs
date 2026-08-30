@@ -40,9 +40,9 @@ async function main() {
     }
   }
   process.stdout.write('\n完成。\n');
-  process.stdout.write('  信息图设计稿 \tassets/weekly-infographic.html\n');
-  process.stdout.write('  一图流 PNG(可选) \tassets/weekly-infographic.png\n');
-  process.stdout.write('  周报文档 \tweekly/<YYYY-Www>.md\n');
+  process.stdout.write('  信息图设计稿 \toutput/weekly-infographic.html\n');
+  process.stdout.write('  一图流 PNG(可选) \toutput/weekly-infographic.png\n');
+  process.stdout.write('  周报文档 \toutput/<YYYY-Www>.md\n');
 }
 
 main().catch((e) => {

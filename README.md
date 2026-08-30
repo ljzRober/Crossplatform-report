@@ -10,12 +10,29 @@
 
 ## 它能做什么
 
-- **信息图式一图流**：深色主题的纵向长图（HTML → 可导出 PNG），一图看懂本周各跨端框架的新动态。（`assets/weekly-infographic.html`）
-- **Markdown 周报文档**：结构完整的周报正文。（`weekly/<YYYY-Www>.md`）
-- **真实趋势**：拉 npm 近 70 天逐日下载量，按 ISO 周聚合，曲线不是单点，并给出「本周 vs 上周」周环比。
-- **半自动**：脚本抓数据、出草稿，关键判断留给你人工润色，避免信息出错。
+- **信息图式一图流**：深色主题的纵向长图（HTML → 可导出 PNG），一图看懂本周各跨端框架的新动态。（`output/weekly-infographic.html`）
+- **Markdown 周报文档**：结构完整的周报正文。（`output/<YYYY-Www>.md`）
+- **趋势**：各方案按自身口径衡量（npm 周下载量 / cargo 下载量 / Stars 关注度），给出「本周 vs 上周」周环比。
+- **半自动**：脚本抓数据、出草稿，关键判断（中文更新内容）由你/AI 写入 `weekly/<周>.zh.json`。
 
 覆盖框架：**Flutter · React Native · Kotlin/Compose Multiplatform · Tauri · Electron · uni-app · Taro**
+
+## 框架简介（按类别）
+
+**移动端为主（自绘 UI 跨端）**
+- **Flutter**（Dart，Google）：自有渲染引擎（Impeller/Skia），跨 iOS/Android/桌面/Web，UI 一致性与性能出色。
+- **React Native**（JS/React，Meta）：用原生组件渲染，移动端为主，正在迈向无桥（Bridgeless）架构。
+- **Kotlin Multiplatform / Compose Multiplatform**（Kotlin，JetBrains）：Kotlin 共享业务逻辑，Compose 自绘 UI 跨 iOS/Android/桌面/Web。
+
+**桌面 / Web 栈封装**
+- **Tauri**（Rust 后端 + 系统 WebView）：用系统 WebView + Rust，体积小、内存低、更安全；桌面为主，正在推移动端。**按 cargo 下载量衡量使用**。
+- **Electron**（Chromium + Node.js）：生态最大（VS Code、Slack、Discord），但包体积大、内存高；桌面为主。
+
+**小程序 / 多端编译**
+- **uni-app**（Vue 语法，DCloud）：一套代码**编译到小程序 / H5 / App(原生)**，国内生态活跃。
+- **Taro**（React/Vue 语法，京东）：一套代码**编译到小程序 / H5 / RN**，适合多端一致开发。
+
+> 前三个偏「移动端自绘 UI」，Tauri/Electron 偏「桌面 Web 栈」，uni-app/Taro 偏「小程序多端编译」——周报按此三类组织。
 
 ## 快速开始
 
@@ -33,9 +50,9 @@ npm run render-png
 
 | 产出 | 路径 |
 | --- | --- |
-| 信息图一图流（设计稿） | `assets/weekly-infographic.html` |
-| 一图流 PNG（可选） | `assets/weekly-infographic.png` |
-| 周报文档 | `weekly/<YYYY-Www>.md` |
+| 信息图一图流（设计稿） | `output/weekly-infographic.html` |
+| 一图流 PNG（可选） | `output/weekly-infographic.png` |
+| 周报文档 | `output/<YYYY-Www>.md` |
 | 预览入口 | `preview.html` |
 
 ## 目录结构
@@ -51,10 +68,11 @@ npm run render-png
 │   ├── render-png.mjs           # Playwright 截图 HTML → PNG 长图
 │   ├── render-infographic.mjs   # （可选）无浏览器环境的 SVG 降级版
 │   └── one-shot.mjs             # 一键主流程入口
-├── assets/                      # 生成的一图流（html/svg，gitignore）
+├── assets/                      # （历史产物，已废弃；生成物统一进 output/）
 ├── data/                        # 抓取数据（gitignore）
-├── weekly/                      # 周报文档 + <周>.zh.json（各框架中文更新内容）
-└── preview.html                 # 浏览器预览一图流
+├── output/                      # ★ 生成产物：一图流 html/png + 周报 md（gitignore）
+├── weekly/                      # 输入：<周>.zh.json（各框架中文更新内容）+ template.md
+└── preview.html                 # 浏览器预览一图流（指向 output/）
 ```
 
 主流程只依赖 Node ≥18（自带 `fetch`），**无需第三方依赖**即可生成；`playwright` 仅在导出 PNG 时需要。
@@ -63,8 +81,8 @@ npm run render-png
 
 采用「**模板化 HTML/CSS + 数据注入（+ Playwright 整页截图）**」：
 
-1. `render-html.mjs` 读取 `data/` 数据，填充进深色主题 HTML 模板，生成 `assets/weekly-infographic.html`；
-2. （可选）`render-png.mjs` 用 Playwright 整页截图，得到 `assets/weekly-infographic.png` 长图；
+1. `render-html.mjs` 读取 `data/` 数据 + `weekly/<周>.zh.json` 中文内容，填充进深色主题 HTML 模板，生成 `output/weekly-infographic.html`；
+2. （可选）`render-png.mjs` 用 Playwright 整页截图，得到 `output/weekly-infographic.png` 长图；
 3. 浏览器直接打开 HTML 也能看 / 打印保存。
 
 一图流结构：

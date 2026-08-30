@@ -1,5 +1,6 @@
 node_modules/
 data/
+output/
 assets/
 *.log
 .DS_Store

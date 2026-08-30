@@ -15,12 +15,12 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const ASSETS = join(ROOT, 'assets');
-const SRC = join(ASSETS, 'weekly-infographic.html');
-const OUT = join(ASSETS, 'weekly-infographic.png');
+const OUTPUT = join(ROOT, 'output');
+const SRC = join(OUTPUT, 'weekly-infographic.html');
+const OUT = join(OUTPUT, 'weekly-infographic.png');
 
 async function main() {
-  await mkdir(ASSETS, { recursive: true });
+  await mkdir(OUTPUT, { recursive: true });
   await stat(SRC); // 确保 HTML 已生成
 
   let chromium;
@@ -29,7 +29,7 @@ async function main() {
   } catch {
     console.warn('未检测到 playwright。请先安装：');
     console.warn('  npm i -D playwright && npx playwright install chromium');
-    console.warn('或直接用浏览器打开 assets/weekly-infographic.html 另存/打印为 PNG。');
+    console.warn('或直接用浏览器打开 output/weekly-infographic.html 另存/打印为 PNG。');
     process.exit(0);
   }
 

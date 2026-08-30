@@ -16,7 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
-const ASSETS = join(ROOT, 'assets');
+const OUTPUT = join(ROOT, 'output');
 
 // ---------- 调色板（深色 + 绿强调） ----------
 const C = {
@@ -75,7 +75,7 @@ function svgEscapeAttr(s) {
 // ---------- 主流程 ----------
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  await mkdir(ASSETS, { recursive: true });
+  await mkdir(OUTPUT, { recursive: true });
   const frameMap = Object.fromEntries(config.frameworks.map((f) => [f.id, f]));
 
   const relFile = await latestFile('releases-');
@@ -308,7 +308,7 @@ async function main() {
   const body = parts.join('\n');
   const svg = body.replace(/PLACEHOLDER/g, String(Math.ceil(y + PAD)));
 
-  const out = join(ASSETS, 'weekly-infographic.svg');
+  const out = join(OUTPUT, 'weekly-infographic.svg');
   await writeFile(out, svg, 'utf8');
   console.log(`已写入 ${out} (${W}x${Math.ceil(y + PAD)})`);
 }

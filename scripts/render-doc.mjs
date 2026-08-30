@@ -16,6 +16,7 @@ const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
 const ASSETS = join(ROOT, 'assets');
 const WEEKLY = join(ROOT, 'weekly');
+const OUTPUT = join(ROOT, 'output');
 
 /** ISO 周号 */
 function isoWeek(date = new Date()) {
@@ -48,6 +49,7 @@ function bulletNotes(notes) {
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
   await mkdir(WEEKLY, { recursive: true });
+  await mkdir(OUTPUT, { recursive: true });
 
   const relFile = await latestFile('releases-');
   const trFile = await latestFile('trends-');
@@ -186,7 +188,7 @@ async function main() {
   md.push('> 【人工】下周关注点/预期里程碑。');
   md.push('');
 
-  const file = join(WEEKLY, `${week}.md`);
+  const file = join(OUTPUT, `${week}.md`);
   await writeFile(file, md.join('\n'), 'utf8');
   console.log(`已写入 ${file}`);
 }

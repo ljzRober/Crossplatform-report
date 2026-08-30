@@ -20,7 +20,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
-const ASSETS = join(ROOT, 'assets');
+const OUTPUT = join(ROOT, 'output');
 const today = new Date().toISOString().slice(0, 10);
 
 const pExec = promisify(execFile);
@@ -63,7 +63,7 @@ function buildXyChart(title, yLabel, frames, series, pick) {
 }
 
 async function save(name, content) {
-  const p = join(ASSETS, name);
+  const p = join(OUTPUT, name);
   await writeFile(p, content, 'utf8');
   console.log(`  + assets/${name}`);
   return p;
@@ -89,7 +89,7 @@ async function renderWithCLI(files) {
 
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  await mkdir(ASSETS, { recursive: true });
+  await mkdir(OUTPUT, { recursive: true });
 
   let series = [];
   try {
