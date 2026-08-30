@@ -67,15 +67,14 @@ async function main() {
 
   // ---- 主体：各框架中文更新 ----
   const fwCards = perFw.map((f) => {
-    const latestVer = f.rels.length ? f.rels[0].tag.replace(/^v/, '') : frameMap[f.id]?.npm ? '' : '—';
-    const version = f.rels.length
-      ? f.rels.map((r) => `${esc(r.tag.replace(/^v/, ''))}${r.prerelease ? '<em>pre</em>' : ''}`).join('、')
-      : '本周无更新';
-    const dates = f.rels.length ? f.rels.map((r) => esc(r.published || '')).join(' / ') : '—';
+    const has = f.rels.length > 0;
+    const version = has ? f.rels.map((r) => `${esc(r.tag.replace(/^v/, ''))}${r.prerelease ? '<em>pre</em>' : ''}`).join('、') : '本周无更新';
+    const verClass = has ? 'ver' : 'ver none';
+    const dates = has ? f.rels.map((r) => esc(r.published || '')).join(' / ') : '—';
     const zhBody = f.zh || '本周无新版本发布。';
     return `<section class="fw" style="--c:${f.color}">
-      <div class="fw-head"><span class="dot"></span><h3>${esc(f.name.split(' / ')[0])}</h3>${f.rels.length ? `<span class="ver">${version}</span>` : ''}</div>
-      ${f.rels.length ? `<div class="meta">${dates}</div>` : ''}
+      <div class="fw-head"><span class="dot"></span><h3>${esc(f.name.split(' / ')[0])}</h3><span class="${verClass}">${version}</span></div>
+      ${has ? `<div class="meta">发布日期：${dates}</div>` : ''}
       <p class="zh">${esc(zhBody)}</p>
     </section>`;
   }).join('');
@@ -113,15 +112,16 @@ async function main() {
     .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
     .legend b{color:#e7edf3;font-weight:600}
     svg{width:100%;height:auto;display:block}
-    .fws{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .fw{--c:#34d399;background:#141c25;border:1px solid #223041;border-left:4px solid var(--c);border-radius:14px;padding:16px 18px}
-    .fw-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-    .fw-head .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
-    .fw-head h3{font-size:17px;font-weight:700;flex:1}
-    .fw-head .ver{font-size:12px;color:#4ade80;font-weight:700}
+    .fws{display:flex;flex-direction:column;gap:18px}
+    .fw{--c:#34d399;background:#141c25;border:1px solid #223041;border-left:5px solid var(--c);border-radius:14px;padding:22px 26px}
+    .fw-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+    .fw-head .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+    .fw-head h3{font-size:20px;font-weight:800;flex:1}
+    .fw-head .ver{font-size:13px;color:#4ade80;font-weight:700;white-space:nowrap}
+    .fw-head .ver.none{color:#5c6b78;font-weight:400}
     .fw-head .ver em{font-style:normal;color:#fbbf24;font-size:10px;border:1px solid #fbbf24;border-radius:4px;padding:0 4px;margin-left:4px}
-    .meta{color:#8b98a5;font-size:12px;margin-bottom:8px}
-    .zh{color:#cdd6df;font-size:13px;line-height:1.7}
+    .meta{color:#8b98a5;font-size:13px;margin-bottom:14px}
+    .zh{color:#dbe4ec;font-size:15px;line-height:1.95}
     .callout{background:rgba(52,211,153,.08);border:1px solid #1c5c39;border-radius:14px;padding:18px;margin-top:28px}
     .callout h4{color:#34d399;font-size:15px;margin-bottom:10px}
     .callout li{color:#cdd6df;font-size:13px;margin:6px 0 6px 18px}
@@ -133,7 +133,7 @@ async function main() {
     <div class="rule"></div>
     ${summary}
 
-    <div class="sec"><span class="en">TREND</span><span class="cn">各框架下载量趋势</span><span class="note">npm 周下载量 · 近 8 周 · 对数纵轴</span></div>
+    <div class="sec"><span class="en">TREND</span><span class="cn">各跨端方案使用趋势</span><span class="note">下载量指数 · 首周=100 · 近 8 周</span></div>
     <div class="panel">${chart}</div>
 
     <div class="sec"><span class="en">CHANGELOG</span><span class="cn">本周更新内容</span><span class="note">各框架本周更新（主体）</span></div>
@@ -149,66 +149,72 @@ async function main() {
   console.log(`已写入 ${out}`);
 }
 
-/** 单个多折线图（log 纵轴，各框架分别着色并标注最新值） */
+/** 单个多折线图：指数归一（首周=100），各框架分别着色并标注最新指数 */
 function buildTrendChart(dlFrameworks, biggest, trends, week) {
-  // 取有下载数据的框架
-  const withSeries = dlFrameworks.filter((f) => (f.npmDownloads?.weekly || []).length > 0);
-  if (!withSeries.length) return '<div style="color:#5c6b78">暂无趋势数据</div>';
+  const withSeries = dlFrameworks.filter((f) => (f.npmDownloads?.weekly || []).length >= 2);
+  if (!withSeries.length) return '<div style="color:#5c6b78">暂无趋势数据（需至少两周下载量）</div>';
 
   // 以序列最长的框架的周标签为 x 轴
   const ref = withSeries.reduce((a, b) => (b.npmDownloads.weekly.length > a.npmDownloads.weekly.length ? b : a), withSeries[0]);
   const labels = ref.npmDownloads.weekly.slice(-8).map((w) => w.label);
   const N = labels.length;
 
-  // log 纵轴范围
-  let vals = [];
-  for (const f of withSeries) {
+  // 每个框架：index = 值/首周值*100
+  const series = withSeries.map((f) => {
     const map = Object.fromEntries(f.npmDownloads.weekly.map((w) => [w.label, w.downloads]));
-    for (const l of labels) if (map[l] != null) vals.push(map[l]);
-  }
-  const lo = log10(Math.min(...vals));
-  const hi = log10(Math.max(...vals));
-  const span = Math.max(0.01, hi - lo);
+    const base = labels.map((l) => map[l]).find((v) => v != null && v > 0);
+    const pts = labels.map((l) => (map[l] != null && base ? (map[l] / base) * 100 : null));
+    const lastIdx = [...pts].reverse().find((v) => v != null);
+    return { name: f.name, color: f.color, pts, lastIdx, delta: lastIdx != null ? lastIdx - 100 : null };
+  });
 
-  const W = 840, H = 300, PL = 64, PR = 20, PT = 20, PB = 34;
-  const cw = (W - PL - PR) / Math.max(1, N);
+  const vals = series.flatMap((s) => s.pts.filter((p) => p != null));
+  const maxIdx = Math.max(100, ...vals) * 1.12;
+  const minIdx = Math.min(100, ...vals) * 0.9;
+
+  const W = 840, H = 320, PL = 48, PR = 20, PT = 22, PB = 34;
+  const cw = (W - PL - PR) / N;
   const cx = (i) => PL + i * cw + cw / 2;
-  const cy = (v) => PT + (H - PT - PB) * (1 - (log10(v) - lo) / span);
+  const cy = (v) => PT + (H - PT - PB) * (1 - (v - minIdx) / (maxIdx - minIdx));
 
   let s = '';
-  // 网格 + y 刻度（十进刻度）
-  const decadeTicks = [];
-  for (let p = Math.ceil(lo); p <= Math.floor(hi); p++) decadeTicks.push(p);
-  for (const p of decadeTicks) {
-    const yv = cy(10 ** p);
+  // 基线 100 参考线
+  const y100 = cy(100);
+  s += `<line x1="${PL}" y1="${y100}" x2="${W - PR}" y2="${y100}" stroke="#1c5c39" stroke-dasharray="4 4"/>`;
+  s += `<text x="${PL - 8}" y="${y100 + 4}" text-anchor="end" font-size="11" fill="#34d399">100</text>`;
+  // y 刻度和网格（取几个整数档）
+  const yTicks = [60, 80, 100, 120, 140, 160].filter((t) => t >= minIdx && t <= maxIdx);
+  for (const t of yTicks) {
+    const yv = cy(t);
     s += `<line x1="${PL}" y1="${yv}" x2="${W - PR}" y2="${yv}" stroke="#1c2836"/>`;
-    s += `<text x="${PL - 8}" y="${yv + 4}" text-anchor="end" font-size="11" fill="#5c6b78">${fmtPow(p)}</text>`;
+    if (t !== 100) s += `<text x="${PL - 8}" y="${yv + 4}" text-anchor="end" font-size="11" fill="#5c6b78">${t}</text>`;
   }
   // x 周标签
   labels.forEach((l, i) => {
     s += `<text x="${cx(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#5c6b78">${l.slice(5)}</text>`;
   });
-  // 折线
-  const color = ['#4ade80', '#38bdf8', '#f472b6', '#fbbf24', '#a78bfa', '#f87171', '#34d399'];
-  withSeries.forEach((f, idx) => {
-    const map = Object.fromEntries(f.npmDownloads.weekly.map((w) => [w.label, w.downloads]));
-    const pts = labels.map((l, i) => (map[l] != null ? [cx(i), cy(map[l])] : null)).filter(Boolean);
-    const c = f.color || color[idx % color.length];
+
+  // 折线 + 端点
+  const palette = ['#4ade80', '#38bdf8', '#f472b6', '#fbbf24', '#a78bfa', '#f87171', '#34d399'];
+  series.forEach((ser, idx) => {
+    const c = ser.color || palette[idx % palette.length];
+    const pts = ser.pts.map((p, i) => (p != null ? [cx(i), cy(p)] : null)).filter(Boolean);
+    if (!pts.length) return;
     const line = pts.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1)).join(' ');
     s += `<path d="${line}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
-    // 端点圆
     const last = pts[pts.length - 1];
     s += `<circle cx="${last[0]}" cy="${last[1]}" r="3.6" fill="${c}"/>`;
   });
 
-  // 图例（各框架最新值）
-  const legend = withSeries.map((f) => {
-    const last = f.npmDownloads.weekly.slice(-1)[0];
-    const c = f.color;
-    return `<span><i style="background:${c}"></i>${esc(f.name.split(' / ')[0])}&nbsp;<b>${num(last?.downloads)}</b></span>`;
+  // 图例：框架 + 最新指数（首周=100）
+  const legend = series.map((ser, idx) => {
+    const c = ser.color || palette[idx % palette.length];
+    const arrow = ser.delta == null ? '' : (ser.delta >= 0 ? `↑${Math.round(ser.delta)}` : `↓${Math.abs(Math.round(ser.delta))}`);
+    return `<span><i style="background:${c}"></i>${esc(ser.name.split(' / ')[0])}</span>`;
   }).join('');
 
-  return `<div class="legend">${legend}</div><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  return `<div class="legend">${legend}</div><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>
+    <div style="margin-top:8px;color:#5c6b78;font-size:11px">纵轴 = 各方案下载量指数（首周 = 100，反映各自相对走势）；横轴 = 近 8 周</div>`;
 }
 
 function fmtPow(p) {
