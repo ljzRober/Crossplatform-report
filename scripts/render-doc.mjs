@@ -59,6 +59,10 @@ async function main() {
   const trendMap = Object.fromEntries((trends.frameworks || []).map((f) => [f.id, f]));
   const frameMap = Object.fromEntries(config.frameworks.map((f) => [f.id, f]));
 
+  // 中文更新内容（半自动：AI/人撰写于 weekly/<周>.zh.json）
+  const zhCandidates = (await readdir(WEEKLY)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
+  const zh = zhCandidates.length ? JSON.parse(await readFile(join(WEEKLY, zhCandidates[0]), 'utf8')) : { frameworks: {} };
+
   const now = new Date();
   const week = `${now.getUTCFullYear()}-W${String(isoWeek(now)).padStart(2, '0')}`;
   const date = now.toISOString().slice(0, 10);
@@ -83,23 +87,18 @@ async function main() {
   // 一图流
   md.push('## 一图流');
   md.push('');
-  md.push('### 生态思维导图');
+  md.push('> 由模板化 HTML + 数据生成（见 `assets/weekly-infographic.html`，可用 Playwright 导出 PNG）。');
   md.push('');
-  md.push('```mermaid');
-  md.push((await readFile(join(ASSETS, 'mindmap.mmd'), 'utf8')).trim());
-  md.push('```');
+  md.push('### 各框架下载量趋势');
   md.push('');
-  md.push('### 趋势 · GitHub Stars');
-  md.push('');
-  md.push('```mermaid');
-  md.push((await readFile(join(ASSETS, 'trend-stars.mmd'), 'utf8')).trim());
-  md.push('```');
-  md.push('');
-  md.push('### 趋势 · npm 周下载量');
-  md.push('');
-  md.push('```mermaid');
-  md.push((await readFile(join(ASSETS, 'trend-downloads.mmd'), 'utf8')).trim());
-  md.push('```');
+  md.push('| 框架 | 近 8 周（周下载量） | 本周 | 周环比 |');
+  md.push('| --- | --- | ---: | ---: |');
+  for (const fw of trends.frameworks) {
+    const w = fw.npmDownloads?.weekly || [];
+    const wk = w.slice(-8).map((x) => (x.downloads / 1000).toFixed(0) + 'k').join(' · ');
+    const d = fw.npmDownloads?.deltaPct;
+    md.push(`| ${esc(fw.name)} | ${wk || '—'} | ${fw.npmDownloads?.thisWeek != null ? fw.npmDownloads.thisWeek.toLocaleString() : '—'} | ${d != null ? (d > 0 ? '+' : '') + d + '%' : '—'} |`);
+  }
   md.push('');
 
   // 更新日志
@@ -117,6 +116,16 @@ async function main() {
     const uniq = [...new Set(versions)];
     if (uniq.length) md.push(`**最新：** ${uniq.join(' · ')}`);
     md.push('');
+
+    // 中文更新内容（主体）
+    const zhBody = zh.frameworks?.[fw.id]?.zh;
+    if (zhBody) {
+      md.push(zhBody, '');
+    } else if (fw.releases?.length) {
+      md.push('> 【人工】请补充本周更新内容（中文）。');
+      md.push('');
+    }
+
     if (fw.releases?.length) {
       for (const r of fw.releases) {
         md.push(`#### [${r.tag}](${r.url}) · ${r.published}${r.prerelease ? ' · pre-release' : ''}`);
@@ -125,7 +134,7 @@ async function main() {
         if (b.length) md.push(...b, '');
       }
     } else {
-      md.push('> 本周无正式版本更新。');
+      if (!zhBody) md.push('> 本周无正式版本更新。');
       md.push('');
     }
   }

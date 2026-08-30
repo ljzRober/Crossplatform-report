@@ -1,0 +1,27 @@
+{
+  "week": "2026-W35",
+  "generatedAt": "2026-08-30",
+  "frameworks": {
+    "flutter": {
+      "zh": "本周无新版本发布，整体保持稳定；可关注官方 What's New 与生态动态。"
+    },
+    "react-native": {
+      "zh": "本周发布 0.87.1 与 0.86.3。0.86.3 修复 EventEmitter 内存竞态、Modal 的 parentNode/parentElement 事件传播、CocoaPods 校验和不确定性等问题，并让自定义字体的 fontWeight 在新架构下不再被加粗；0.87.1 为 SwiftPM 自动链接增加硬性失败与清晰报错，Hermes V1 升级到 250829098.0.17，并收紧 Animated 值/事件的类型定义。"
+    },
+    "kmp": {
+      "zh": "Kotlin 2.4.20-RC2（预发布）发布：修复 K/N 的 CastsOptimization 栈溢出、Compose 编译器对非局部返回的误处理、K/JS 中 @Serializable 枚举导致的 IllegalStateException，并修复增量编译组件未触发与 K/Wasm 的 webpack 配置问题。"
+    },
+    "tauri": {
+      "zh": "本周无新版本发布（当前稳定版 v2.11.4）。桌面端 Web 栈方案持续演进，值得关注的仍是移动端支持与体积优势。"
+    },
+    "electron": {
+      "zh": "v44.0.0 正式版发布：Chromium 152 / Node 24.18 / V8 15.2，并移除 Linux Unity 桌面支持（破坏性变更）。v45.0.0-alpha.1 新增 macOS iCloud Keychain Passkey（app.configureWebAuthn）、disableWakeLocks、getIsolatedWorlds、select-client-certificate、webFrameMain.printToPDF 与窗口状态保存/恢复等 API。另发布 42.10.1 / 42.10.0 / 41.10.7，修复打印设置、通知图标崩溃、Wayland 窗口状态、DevTools 快捷菜单、多处崩溃与 D-Bus 断连等问题。"
+    },
+    "uni-app": {
+      "zh": "本周无新版本发布（当前最新 2.0.2-5020420260813001）。小程序/多端编译方案保持稳定。"
+    },
+    "taro": {
+      "zh": "本周无新版本发布（当前最新 v4.2.1）。以 React 编写多端小程序的方案持续维护中。"
+    }
+  }
+}
