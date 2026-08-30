@@ -1,4 +1,5 @@
 node_modules/
+.npmcache/
 data/
 output/
 assets/
