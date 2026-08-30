@@ -24,18 +24,18 @@ whenToUse: 需要产出或刷新前端跨端技术周报（更新日志 + 趋势
 npm run build            # 等价于 node scripts/one-shot.mjs
 ```
 
-`one-shot` 依次执行：`collect` → `trends` → `render-infographic`(中间 SVG→`data/.svg/`) → `render-png-sharp`(sharp 出 PNG) → `render-html` → `render-doc`。
+`one-shot` 依次执行：`collect` → `trends` → `render-html` → `render-png`(浏览器渲染 HTML→PNG) → `render-doc`。
 
 产物（按周归档）：
 
 | 产出 | 路径 |
 | --- | --- |
 | 一图流 HTML | `weekly/<周>/<周>.html` |
-| 一图流 PNG | `weekly/<周>/<周>.png`（sharp，无浏览器） |
+| 一图流 PNG | `weekly/<周>/<周>.png`（浏览器渲染后截图） |
 | 周报文档 | `weekly/<周>/<周>.md` |
 | 预览入口 | `preview.html`（= `weekly/latest.html`） |
 
-- 细分命令：`npm run collect` / `trends` / `render-infographic` / `render-png-sharp` / `render-html` / `render-doc`。
+- 细分命令：`npm run collect` / `trends` / `render-html` / `render-png` / `render-doc`。
 - 沙箱环境：`npm run build` 用 `stdio: inherit` 跑子进程，可逐条执行；若某步失败会打印 warn 继续。
 
 ## 2. 中途数据说明
@@ -58,7 +58,7 @@ npm run build            # 等价于 node scripts/one-shot.mjs
 - **GitHub 限流**：匿名 60次/小时。`collect`/`trends` 失败时 stars/releases 会空；汇总计数已改为以 zh 内容为准，避免前后不一致。可设 `GITHUB_TOKEN`。
 - **npm 请求头**：npm registry 对 `Accept` 敏感，用 `npm/10.9.8 node` + `application/json`（勿回退成 GitHub 的 `application/vnd.github+json`，会 406）。
 - **环境时钟**：脚本用 `new Date()` 算周与日期，沙箱时钟不准会影响归档文件夹名，请以真实日期核对。
-- **PNG**：默认 `render-png-sharp`（sharp，无需浏览器）。要高保真可用 `npm i -D playwright && npx playwright install chromium && npm run render-png`（Playwright 整页截图 HTML）。
+- **PNG 由浏览器渲染**：`render-png.mjs` 用 Playwright 打开 HTML 整页截图（`page.screenshot({ fullPage:true })`），产出就是**浏览器渲染后的样子**。需先 `npm i -D playwright && npx playwright install chromium`；未装则跳过 PNG（仍出 html/md）。沙箱内无法运行浏览器（命名管道 IPC 被拒），需在本机执行。
 
 ## 5. 输出位置
 

@@ -40,7 +40,13 @@ async function main() {
     process.exit(0);
   }
 
-  const browser = await chromium.launch();
+  let browser;
+  try {
+    browser = await chromium.launch();
+  } catch (e) {
+    console.warn('无法启动浏览器（请先 `npx playwright install chromium`）：' + e.message);
+    process.exit(0);
+  }
   try {
     const page = await browser.newPage({ viewport: { width: 960, height: 1200 }, deviceScaleFactor: SCALE });
     await page.goto('file:///' + SRC.replace(/\\/g, '/'));

@@ -17,11 +17,9 @@ const NODE = process.execPath;
 const steps = [
   'collect.mjs',
   'trends.mjs',
-  'render-infographic.mjs',   // SVG（无浏览器出图源）
-  'render-png-sharp.mjs',     // SVG → PNG（sharp，无浏览器）
-  'render-html.mjs',          // HTML 设计稿（最高保真，配 Playwright）
+  'render-html.mjs',          // 生成 HTML 设计稿
+  'render-png.mjs',           // 浏览器渲染 HTML → PNG（Playwright，最高保真）
   'render-doc.mjs',           // Markdown 周报文档
-  ...(process.argv.includes('--playwright-png') ? ['render-png.mjs'] : []),
 ];
 
 function run(script) {
@@ -44,7 +42,7 @@ async function main() {
   process.stdout.write('\n完成。\n');
   process.stdout.write('  周报文档 \tweekly/<周>/<周>.md\n');
   process.stdout.write('  一图流 HTML \tweekly/<周>/<周>.html\n');
-  process.stdout.write('  一图流 PNG(无浏览器) \tweekly/<周>/<周>.png\n');
+  process.stdout.write('  一图流 PNG(浏览器渲染) \tweekly/<周>/<周>.png\n');
 }
 
 main().catch((e) => {
