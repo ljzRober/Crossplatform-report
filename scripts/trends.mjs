@@ -101,6 +101,21 @@ async function collectNpmRange(pkg) {
   }
 }
 
+/** cargo (crates.io) 下载量：总量 + 近 90 天 */
+async function collectCargo(crate) {
+  if (!crate) return null;
+  try {
+    const info = await fetchJson(`https://crates.io/api/v1/crates/${encodeURIComponent(crate)}`, {
+      'User-Agent': 'crossplatform-report/1.0',
+    });
+    const c = info.crate || {};
+    return { total: c.downloads, recent90: c.recent_downloads, version: c.max_stable_version, url: c.homepage || `https://crates.io/crates/${crate}` };
+  } catch (e) {
+    console.warn(`  [cargo] ${crate}: ${e.message}`);
+    return null;
+  }
+}
+
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
   await mkdir(DATA_DIR, { recursive: true });
@@ -109,14 +124,25 @@ async function main() {
   for (const fw of config.frameworks) {
     process.stdout.write(`# ${fw.name}\n`);
     const dl = await collectNpmRange(fw.npm);
+    const cargo = await collectCargo(fw.cargoCrate);
+    // 使用量口径：优先反映真实发行渠道（cargo > npm > stars）
+    const source = fw.cargoCrate ? 'cargo' : fw.npm ? 'npm' : 'stars';
+    const usage = {
+      source,
+      label: source === 'cargo' ? 'cargo 下载量（近90天）' : source === 'npm' ? 'npm 周下载量' : 'GitHub Stars（关注度）',
+      note: source === 'stars' ? '无公开周下载 API，以社区关注度衡量' : '',
+    };
     frames.push({
       id: fw.id,
       name: fw.name,
       color: fw.color,
       githubRepo: fw.githubRepo,
       npm: fw.npm,
+      cargoCrate: fw.cargoCrate,
       stars: await collectStars(fw.githubRepo),
-      npmDownloads: dl, // { weekly, thisWeek, lastWeek, deltaPct } | null
+      npmDownloads: dl,
+      cargoDownloads: cargo,
+      usage,
     });
   }
 

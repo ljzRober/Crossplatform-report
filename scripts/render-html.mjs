@@ -48,6 +48,8 @@ async function main() {
   const now = new Date();
   const date = now.toISOString().slice(0, 10);
   const week = ISO_WEEK(now);
+  const fmtd = (d) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+  const dateRange = `${fmtd(new Date(now.getTime() - 6 * 86400000))} — ${fmtd(now)}`;
 
   // ---- 汇总 ----
   let releaseCount = 0, hotId = null, hotCount = 0;
@@ -89,6 +91,26 @@ async function main() {
     <div class="card"><div class="k">社区总 Stars</div><div class="v">${num(totalStars)}</div><div class="s">7 个仓库合计</div></div>
   </div>`;
 
+  // 使用量口径表（每框架用何种数据源、数值多少）
+  const usageRows = trends.frameworks.map((f) => {
+    const u = f.usage || {};
+    let value, extra;
+    if (u.source === 'cargo') {
+      value = f.cargoDownloads ? num(f.cargoDownloads.recent90) : '—';
+      extra = f.cargoDownloads ? `累计 ${num(f.cargoDownloads.total)}` : '';
+    } else if (u.source === 'npm') {
+      value = f.npmDownloads?.thisWeek != null ? num(f.npmDownloads.thisWeek) : '—';
+      const d = f.npmDownloads?.deltaPct;
+      extra = d != null ? `周环比 ${d > 0 ? '+' : ''}${d}%` : '';
+    } else {
+      value = f.stars?.stars != null ? num(f.stars.stars) : '—';
+      extra = '无公开周下载 API';
+    }
+    return `<tr><td><span class="dot2" style="background:${f.color}"></span>${esc(f.name.split(' / ')[0])}</td><td>${esc(u.label || '—')}</td><td class="num">${value}</td><td class="extra">${esc(extra)}</td></tr>`;
+  }).join('');
+  const usageSection = `<div class="sec"><span class="en">USAGE</span><span class="cn">各方案使用量口径</span><span class="note">数据源不同，逐项标明</span></div>
+    <div class="panel"><table class="utable"><thead><tr><th>方案</th><th>口径 / 数据源</th><th>本周期</th><th>说明</th></tr></thead><tbody>${usageRows}</tbody></table></div>`;
+
   const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{background:#0b0f14;color:#e7edf3;font-family:'Microsoft YaHei','PingFang SC',Arial,sans-serif;width:920px;padding:36px 40px 28px}
@@ -122,12 +144,18 @@ async function main() {
     .fw-head .ver em{font-style:normal;color:#fbbf24;font-size:10px;border:1px solid #fbbf24;border-radius:4px;padding:0 4px;margin-left:4px}
     .meta{color:#8b98a5;font-size:13px;margin-bottom:14px}
     .zh{color:#dbe4ec;font-size:15px;line-height:1.95}
+    .utable{width:100%;border-collapse:collapse;font-size:13px}
+    .utable th{color:#8b98a5;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid #223041}
+    .utable td{padding:10px;border-bottom:1px solid #16202b;vertical-align:middle}
+    .utable td.num{color:#4ade80;font-weight:700;font-variant-numeric:tabular-nums}
+    .utable td.extra{color:#5c6b78;font-size:12px}
+    .utable .dot2{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
     .callout{background:rgba(52,211,153,.08);border:1px solid #1c5c39;border-radius:14px;padding:18px;margin-top:28px}
     .callout h4{color:#34d399;font-size:15px;margin-bottom:10px}
     .callout li{color:#cdd6df;font-size:13px;margin:6px 0 6px 18px}
     footer{color:#5c6b78;font-size:11px;margin-top:26px;padding-top:12px;border-top:1px solid #223041;display:flex;justify-content:space-between}
   </style></head><body>
-    <div class="badge"><i></i>本周 · ${esc(date)} · ${esc(week)}</div>
+    <div class="badge"><i></i>${esc(dateRange)} · ${esc(week)}</div>
     <h1>前端跨端技术周报</h1>
     <div class="sub">${config.frameworks.length} 大跨端框架本周更新 · 一图看懂</div>
     <div class="rule"></div>
@@ -135,6 +163,8 @@ async function main() {
 
     <div class="sec"><span class="en">TREND</span><span class="cn">各跨端方案使用趋势</span><span class="note">下载量指数 · 首周=100 · 近 8 周</span></div>
     <div class="panel">${chart}</div>
+
+    ${usageSection}
 
     <div class="sec"><span class="en">CHANGELOG</span><span class="cn">本周更新内容</span><span class="note">各框架本周更新（主体）</span></div>
     <div class="fws">${fwCards}</div>

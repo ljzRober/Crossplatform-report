@@ -66,11 +66,13 @@ async function main() {
   const now = new Date();
   const week = `${now.getUTCFullYear()}-W${String(isoWeek(now)).padStart(2, '0')}`;
   const date = now.toISOString().slice(0, 10);
+  const fmtd = (d) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+  const dateRange = `${fmtd(new Date(now.getTime() - 6 * 86400000))} — ${fmtd(now)}`;
 
   let md = [];
   md.push(`# 前端跨端技术周报`);
   md.push('');
-  md.push(`> 第 ${week} 周 · 生成于 ${date} · 覆盖 ${config.frameworks.map((f) => f.name).join('、')}`);
+  md.push(`> 第 ${week} 周 · ${dateRange} · 覆盖 ${config.frameworks.map((f) => f.name).join('、')}`);
   md.push('');
 
   // TL;DR 占位（半自动：留给人工）
@@ -138,6 +140,31 @@ async function main() {
       md.push('');
     }
   }
+
+  // 使用量口径
+  md.push('## 各方案使用量口径');
+  md.push('');
+  md.push('> 各跨端方案发行渠道不同，使用量按各自口径衡量：npm/cargo 有公开下载量，Flutter/KMP 无公开周下载 API，以社区关注度（Stars）衡量。');
+  md.push('');
+  md.push('| 方案 | 口径 / 数据源 | 本周期 | 说明 |');
+  md.push('| --- | --- | ---: | --- |');
+  for (const fw of trends.frameworks) {
+    const u = fw.usage || {};
+    let value, extra;
+    if (u.source === 'cargo') {
+      value = fw.cargoDownloads ? fw.cargoDownloads.recent90.toLocaleString() : '—';
+      extra = fw.cargoDownloads ? `累计 ${fw.cargoDownloads.total.toLocaleString()}` : '';
+    } else if (u.source === 'npm') {
+      value = fw.npmDownloads?.thisWeek != null ? fw.npmDownloads.thisWeek.toLocaleString() : '—';
+      const d = fw.npmDownloads?.deltaPct;
+      extra = d != null ? `周环比 ${d > 0 ? '+' : ''}${d}%` : '';
+    } else {
+      value = fw.stars?.stars != null ? fw.stars.stars.toLocaleString() : '—';
+      extra = '无公开周下载 API';
+    }
+    md.push(`| ${esc(fw.name)} | ${esc(u.label || '—')} | ${value} | ${extra} |`);
+  }
+  md.push('');
 
   // 趋势数据表
   md.push('## 趋势数据');

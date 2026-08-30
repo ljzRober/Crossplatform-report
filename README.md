@@ -78,12 +78,29 @@ npm run render-png
 
 > 调研结论：这类「一图流 / 一图读懂」信息图的主流做法是**模板化 HTML/CSS + 无头浏览器整页截图**（排版最接近设计稿、图表能力最强），其次才是程序化 SVG、ECharts 图表出图、在线设计工具（Canva/稿定/创客贴）、AI 生成等。本项目采用前者，并保留程序化 SVG 作为无浏览器环境的降级。
 
+## 使用量口径（各方案怎么测）
+
+各跨端方案**发行渠道不同**，必须按各自生态渠道测使用量，不能统一用 npm：
+
+| 方案 | 发行渠道 | 使用量口径 | 数据源/API |
+| --- | --- | --- | --- |
+| Flutter | pub.dev / SDK | 社区关注度 | GitHub Stars（无公开 SDK 周下载 API） |
+| React Native | npm | npm 周下载量 | `api.npmjs.org/downloads/range` |
+| Kotlin Multiplatform | Maven / Gradle | 社区关注度 | GitHub Stars（无公开 Maven 周下载 API） |
+| Tauri | crates.io（cargo） | cargo 下载量 | `crates.io/api/v1/crates` |
+| Electron | npm | npm 周下载量 | `api.npmjs.org/downloads/range` |
+| uni-app | npm | npm 周下载量 | `api.npmjs.org/downloads/range` |
+| Taro | npm | npm 周下载量 | `api.npmjs.org/downloads/range` |
+
+- 有公开「逐日/周」下载量 API 的（npm、crates.io）→ 用**真实下载量**，可画出多周趋势线。
+- **Flutter、KMP 没有公开的空下载量 API**（pub.dev / Maven Central 都不提供 SDK/库的周下载计数），所以用 **GitHub Stars（社区关注度）+ 发行版本** 衡量，并在图中明确标注「关注度」而非「下载量」。
+- 若改用官方采纳数据（JetBrains 年度 Kotlin 调研、Google Flutter 使用统计），替换 `scripts/trends.mjs` 中的数据源即可。
+
 ## 趋势数据说明
 
-- `trends.mjs` 拉 npm `range` 接口近 70 天逐日下载量，按 **ISO 周**聚合，形成多周序列（真曲线）。
+- npm `range` 接口近 70 天逐日下载量，按 **ISO 周**聚合，形成多周序列；趋势图用**指数归一（首周=100）**，让各方案相对走势在同一轴上可比。
 - 计算**本周（最近 7 天）vs 上周（前 7 天）** 的环比，写入 `data/trends-<date>.json`。
-- GitHub Stars 只能取当前值（GitHub 不提供历史），故作快照展示；长期走势靠每周累积。
-- Flutter / KMP 不是 npm 包，无下载量，趋势表显示 `—`。
+- GitHub Stars 只能取当前值（无历史），只作关注度快照，**不做趋势线**。
 
 ## 配置
 

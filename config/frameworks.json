@@ -46,6 +46,7 @@
       "changesUrl": "https://github.com/tauri-apps/tauri/releases",
       "githubRepo": "tauri-apps/tauri",
       "npm": "@tauri-apps/cli",
+      "cargoCrate": "tauri",
       "color": "#24C8DB",
       "focus": ["桌面端", "Rust", "体积小"],
       "keywords": ["tauri"]
