@@ -3,7 +3,6 @@ node_modules/
 data/
 output/
 assets/
-weekly/*/
 weekly/latest.html
 *.log
 .DS_Store
