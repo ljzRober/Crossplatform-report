@@ -58,7 +58,7 @@ async function main() {
     const rels = fw.releases || [];
     releaseCount += rels.length;
     if (rels.length > hotCount) { hotCount = rels.length; hotId = fw.id; }
-    perFw.push({ id: fw.id, name: fw.name, color: frameMap[fw.id]?.color || '#34d399', rels, zh: zh.frameworks?.[fw.id]?.zh });
+    perFw.push({ id: fw.id, name: fw.name, color: frameMap[fw.id]?.color || '#34d399', rels, zh: zh.frameworks?.[fw.id] });
   }
   const hot = frameMap[hotId];
   const updatedFrames = perFw.filter((f) => f.rels.length).length;
@@ -67,18 +67,23 @@ async function main() {
   const biggest = dlFrameworks.reduce((a, b) => (b.npmDownloads?.thisWeek ?? 0) > (a.npmDownloads?.thisWeek ?? 0) ? b : a, { name: '', npmDownloads: { thisWeek: 0, deltaPct: null } });
   const totalStars = trends.frameworks.reduce((s, f) => s + (f.stars?.stars ?? 0), 0);
 
-  // ---- 主体：各框架中文更新 ----
+  // ---- 主体：各框架更新日志（分版本、分类型、彩色） ----
   const fwCards = perFw.map((f) => {
-    const has = f.rels.length > 0;
-    const version = has ? f.rels.map((r) => `${esc(r.tag.replace(/^v/, ''))}${r.prerelease ? '<em>pre</em>' : ''}`).join('、') : '本周无更新';
-    const verClass = has ? 'ver' : 'ver none';
-    const dates = has ? f.rels.map((r) => esc(r.published || '')).join(' / ') : '—';
-    const zhBody = f.zh || '本周无新版本发布。';
-    return `<section class="fw" style="--c:${f.color}">
-      <div class="fw-head"><span class="dot"></span><h3>${esc(f.name.split(' / ')[0])}</h3><span class="${verClass}">${version}</span></div>
-      ${has ? `<div class="meta">发布日期：${dates}</div>` : ''}
-      <p class="zh">${esc(zhBody)}</p>
-    </section>`;
+    const vers = (f.zh?.versions || []).filter((v) => v.version);
+    const head = `<div class="fw-head"><span class="dot"></span><h3>${esc(f.name.split(' / ')[0])}</h3>${vers.length ? `<span class="ver">${vers.length} 个版本</span>` : ''}</div>`;
+    const verBlocks = vers.map((v) => {
+      const cats = v.cats || {};
+      const catRows = Object.entries(cats).map(([cat, items]) => {
+        if (!items || !items.length) return '';
+        return `<div class="cat"><span class="pill ${pillClass(cat)}">${esc(cat)}</span><span class="it">${items.map((i) => esc(i)).join('；')}</span></div>`;
+      }).join('');
+      return `<div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:${f.color}">v${esc(v.version)}${v.pre ? ' <em>pre</em>' : ''}</span><span class="vd">${esc(v.date || '')}</span></div>
+        ${catRows}
+      </div>`;
+    }).join('');
+    const body = verBlocks || `<p class="zh">${esc(f.zh?.intro || '本周无新版本发布。')}</p>`;
+    return `<section class="fw" style="--c:${f.color}">${head}${body}</section>`;
   }).join('');
 
   // ---- 趋势：单个多折线图（log 纵轴，下载量） ----
@@ -144,6 +149,20 @@ async function main() {
     .fw-head .ver em{font-style:normal;color:#fbbf24;font-size:10px;border:1px solid #fbbf24;border-radius:4px;padding:0 4px;margin-left:4px}
     .meta{color:#8b98a5;font-size:13px;margin-bottom:14px}
     .zh{color:#dbe4ec;font-size:15px;line-height:1.95}
+    .verblock{margin-top:14px;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid #1c2836;border-radius:12px}
+    .verblock:first-child{margin-top:2px}
+    .vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .vtag{font-weight:800;font-size:15px}
+    .vtag em{font-style:normal;color:#fbbf24;font-size:10px;border:1px solid #fbbf24;border-radius:4px;padding:0 4px;margin-left:4px}
+    .vd{color:#8b98a5;font-size:12px}
+    .cat{display:flex;gap:10px;align-items:flex-start;margin:7px 0;font-size:13px;color:#cdd6df}
+    .cat .it{flex:1;line-height:1.75}
+    .pill{flex:none;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;min-width:46px;text-align:center}
+    .pill.add{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.4)}
+    .pill.fix{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.4)}
+    .pill.change{background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.4)}
+    .pill.break{background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.4)}
+    .pill.other{background:rgba(167,139,250,.14);color:#a78bfa;border:1px solid rgba(167,139,250,.4)}
     .utable{width:100%;border-collapse:collapse;font-size:13px}
     .utable th{color:#8b98a5;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid #223041}
     .utable td{padding:10px;border-bottom:1px solid #16202b;vertical-align:middle}
@@ -161,7 +180,7 @@ async function main() {
     <div class="rule"></div>
     ${summary}
 
-    <div class="sec"><span class="en">TREND</span><span class="cn">各跨端方案使用趋势</span><span class="note">下载量指数 · 首周=100 · 近 8 周</span></div>
+    <div class="sec"><span class="en">TREND</span><span class="cn">各跨端方案使用趋势</span><span class="note">npm 口径 · 首周=100 · 近 8 周</span></div>
     <div class="panel">${chart}</div>
 
     ${usageSection}
@@ -181,7 +200,7 @@ async function main() {
 
 /** 单个多折线图：指数归一（首周=100），各框架分别着色并标注最新指数 */
 function buildTrendChart(dlFrameworks, biggest, trends, week) {
-  const withSeries = dlFrameworks.filter((f) => (f.npmDownloads?.weekly || []).length >= 2);
+  const withSeries = dlFrameworks.filter((f) => f.usage?.source === 'npm' && (f.npmDownloads?.weekly || []).length >= 2);
   if (!withSeries.length) return '<div style="color:#5c6b78">暂无趋势数据（需至少两周下载量）</div>';
 
   // 以序列最长的框架的周标签为 x 轴
@@ -244,7 +263,7 @@ function buildTrendChart(dlFrameworks, biggest, trends, week) {
   }).join('');
 
   return `<div class="legend">${legend}</div><svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>
-    <div style="margin-top:8px;color:#5c6b78;font-size:11px">纵轴 = 各方案下载量指数（首周 = 100，反映各自相对走势）；横轴 = 近 8 周</div>`;
+    <div style="margin-top:8px;color:#5c6b78;font-size:11px">口径 = npm 下载量（各方案自身发行数据）；Tauri 走 cargo、Flutter/KMP 走 Stars，见上方「使用量口径」表</div>`;
 }
 
 function fmtPow(p) {
@@ -253,6 +272,14 @@ function fmtPow(p) {
   if (p === 5) return '100k';
   if (p === 4) return '10k';
   return '1e' + p;
+}
+
+function pillClass(cat) {
+  if (/新增|新特性|功能|引入|feature|add/i.test(cat)) return 'add';
+  if (/修复|缺陷|bug|fix/i.test(cat)) return 'fix';
+  if (/变更|调整|更新|升级|change/i.test(cat)) return 'change';
+  if (/破坏|移除|废弃|删除|breaking|remov|deprecat/i.test(cat)) return 'break';
+  return 'other';
 }
 
 function buildTldr({ perFw, biggest, hot }) {

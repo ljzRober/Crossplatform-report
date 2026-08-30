@@ -108,6 +108,8 @@ async function main() {
   md.push('');
   for (const fw of releases.frameworks) {
     const cf = frameMap[fw.id] || {};
+    const fz = zh.frameworks?.[fw.id];
+    const zhVers = (fz?.versions || []).filter((v) => v.version);
     md.push(`### ${fw.name}`);
     const versions = [];
     if (fw.npm?.version) versions.push(fw.npm.version);
@@ -119,25 +121,18 @@ async function main() {
     if (uniq.length) md.push(`**最新：** ${uniq.join(' · ')}`);
     md.push('');
 
-    // 中文更新内容（主体）
-    const zhBody = zh.frameworks?.[fw.id]?.zh;
-    if (zhBody) {
-      md.push(zhBody, '');
-    } else if (fw.releases?.length) {
-      md.push('> 【人工】请补充本周更新内容（中文）。');
-      md.push('');
-    }
-
-    if (fw.releases?.length) {
-      for (const r of fw.releases) {
-        md.push(`#### [${r.tag}](${r.url}) · ${r.published}${r.prerelease ? ' · pre-release' : ''}`);
+    // 分版本中文更新内容（主体，去英文明细避免拥挤）
+    if (zhVers.length) {
+      for (const v of zhVers) {
+        md.push(`**${v.version}**${v.pre ? ' (pre)' : ''} · ${v.date || ''}`);
         md.push('');
-        const b = bulletNotes(r.notes);
-        if (b.length) md.push(...b, '');
+        for (const [cat, items] of Object.entries(v.cats || {})) {
+          if (items && items.length) md.push(`- **${cat}**：${items.join('；')}`);
+        }
+        md.push('');
       }
     } else {
-      if (!zhBody) md.push('> 本周无正式版本更新。');
-      md.push('');
+      md.push(fz?.intro || '> 本周无正式版本更新。', '');
     }
   }
 
