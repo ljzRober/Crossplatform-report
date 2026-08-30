@@ -37,23 +37,27 @@
 ## 快速开始
 
 ```bash
-# 一键生成（采集 → 趋势 → 一图流 HTML → 文档）
+# 一键生成：采集 → 趋势 → 一图流 SVG/PNG + HTML → 文档（默认就出 PNG，无需浏览器）
 npm run build
 # 等价于 node scripts/one-shot.mjs
+# 产物写入 output/：weekly-infographic.svg / .png / .html + <YYYY-Www>.md
 
-# 想把一图流导出为 PNG 长图（首次需装 Chromium）
+# 可选：想要「HTML 最高保真」的 PNG（需 Playwright + Chromium，比 sharp 版更贴近设计稿）
 npm i -D playwright && npx playwright install chromium
 npm run render-png
 ```
 
+默认 `npm run build` **自动用 sharp 生成 PNG**（无浏览器）；HTML 设计稿用于浏览器查看/打印，Playwright 是可选的更高保真 PNG 路径。
+
 生成后：
 
-| 产出 | 路径 |
-| --- | --- |
-| 信息图一图流（设计稿） | `output/weekly-infographic.html` |
-| 一图流 PNG（可选） | `output/weekly-infographic.png` |
-| 周报文档 | `output/<YYYY-Www>.md` |
-| 预览入口 | `preview.html` |
+| 产出 | 路径 | 说明 |
+| --- | --- | --- |
+| 信息图一图流 SVG | `output/weekly-infographic.svg` | 矢量图，可直接看/转 |
+| 一图流 PNG | `output/weekly-infographic.png` | 默认由 sharp 生成（无浏览器） |
+| 信息图一图流 HTML | `output/weekly-infographic.html` | 最高保真设计稿 |
+| 周报文档 | `output/<YYYY-Www>.md` | Markdown 周报 |
+| 预览入口 | `preview.html` | 浏览器预览 |
 
 ## 目录结构
 
@@ -63,19 +67,20 @@ npm run render-png
 ├── scripts/
 │   ├── collect.mjs              # GitHub Releases + npm 最新版本
 │   ├── trends.mjs               # npm 近 N 天逐日下载（ISO 周聚合）+ stars → 周环比
-│   ├── render-html.mjs          # 生成信息图式一图流 HTML（各框架更新日志为主体）
+│   ├── render-infographic.mjs   # 生成一图流 SVG（无浏览器出图源）
+│   ├── render-png-sharp.mjs     # SVG → PNG（sharp，无浏览器）
+│   ├── render-html.mjs          # 生成信息图 HTML（最高保真设计稿）
 │   ├── render-doc.mjs           # 渲染 Markdown 周报文档
-│   ├── render-png.mjs           # Playwright 截图 HTML → PNG 长图
-│   ├── render-infographic.mjs   # （可选）无浏览器环境的 SVG 降级版
+│   ├── render-png.mjs           # （可选）Playwright 截图 HTML → PNG 长图
 │   └── one-shot.mjs             # 一键主流程入口
 ├── assets/                      # （历史产物，已废弃；生成物统一进 output/）
 ├── data/                        # 抓取数据（gitignore）
-├── output/                      # ★ 生成产物：一图流 html/png + 周报 md（gitignore）
+├── output/                      # ★ 生成产物：一图流 svg/png/html + 周报 md（gitignore）
 ├── weekly/                      # 输入：<周>.zh.json（各框架中文更新内容）+ template.md
 └── preview.html                 # 浏览器预览一图流（指向 output/）
 ```
 
-主流程只依赖 Node ≥18（自带 `fetch`），**无需第三方依赖**即可生成；`playwright` 仅在导出 PNG 时需要。
+主流程只依赖 Node ≥18（自带 `fetch`）；`sharp`（无浏览器出 PNG）与 `playwright`（高保真 HTML→PNG）均为可选、按需安装。
 
 ## 一图流是怎么生成的
 

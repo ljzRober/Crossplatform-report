@@ -12,11 +12,14 @@
     "trends": "node scripts/trends.mjs",
     "render-html": "node scripts/render-html.mjs",
     "render-doc": "node scripts/render-doc.mjs",
+    "render-infographic": "node scripts/render-infographic.mjs",
+    "render-png-sharp": "node scripts/render-png-sharp.mjs",
     "render-png": "node scripts/render-png.mjs",
     "one-shot": "node scripts/one-shot.mjs",
     "build": "node scripts/one-shot.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.62.1"
+    "playwright": "^1.62.1",
+    "sharp": "^0.35.4"
   }
 }

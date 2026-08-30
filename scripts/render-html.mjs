@@ -51,17 +51,20 @@ async function main() {
   const fmtd = (d) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
   const dateRange = `${fmtd(new Date(now.getTime() - 6 * 86400000))} — ${fmtd(now)}`;
 
-  // ---- 汇总 ----
+  // ---- 汇总（计数以 changelog/zh 为准，规避 GitHub 限流导致 releases 为空） ----
   let releaseCount = 0, hotId = null, hotCount = 0;
   const perFw = [];
   for (const fw of releases.frameworks) {
     const rels = fw.releases || [];
-    releaseCount += rels.length;
-    if (rels.length > hotCount) { hotCount = rels.length; hotId = fw.id; }
-    perFw.push({ id: fw.id, name: fw.name, color: frameMap[fw.id]?.color || '#34d399', rels, zh: zh.frameworks?.[fw.id] });
+    const zf = zh.frameworks?.[fw.id];
+    const zcount = (zf?.versions || []).filter((v) => v.version).length;
+    const vcount = zcount || rels.length;
+    releaseCount += vcount;
+    if (vcount > hotCount) { hotCount = vcount; hotId = fw.id; }
+    perFw.push({ id: fw.id, name: fw.name, color: frameMap[fw.id]?.color || '#34d399', rels, zh: zf, vcount });
   }
   const hot = frameMap[hotId];
-  const updatedFrames = perFw.filter((f) => f.rels.length).length;
+  const updatedFrames = perFw.filter((f) => f.vcount).length;
 
   const dlFrameworks = trends.frameworks.filter((f) => f.npmDownloads);
   const biggest = dlFrameworks.reduce((a, b) => (b.npmDownloads?.thisWeek ?? 0) > (a.npmDownloads?.thisWeek ?? 0) ? b : a, { name: '', npmDownloads: { thisWeek: 0, deltaPct: null } });
@@ -93,7 +96,7 @@ async function main() {
     <div class="card"><div class="k">本周发布版本</div><div class="v">${releaseCount}</div><div class="s">覆盖 ${updatedFrames} 个框架</div></div>
     <div class="card"><div class="k">最活跃框架</div><div class="v">${esc(hot?.name?.split(' / ')[0] || '—')}</div><div class="s">本周 ${hotCount} 个版本</div></div>
     <div class="card"><div class="k">下载量最大框架</div><div class="v">${esc(biggest.name?.split(' / ')[0] || '—')}</div><div class="s">本周 ${num(biggest.npmDownloads?.thisWeek)}</div></div>
-    <div class="card"><div class="k">社区总 Stars</div><div class="v">${num(totalStars)}</div><div class="s">7 个仓库合计</div></div>
+    <div class="card"><div class="k">更新框架</div><div class="v">${updatedFrames}/${config.frameworks.length}</div><div class="s">本周有发布</div></div>
   </div>`;
 
   // 使用量口径表（每框架用何种数据源、数值多少）
