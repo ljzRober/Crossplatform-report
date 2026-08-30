@@ -15,7 +15,8 @@ const ROOT = join(__dirname, '..');
 const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
 const WEEKLY_DIR = join(ROOT, 'weekly');
-const OUTPUT = join(ROOT, 'output');
+const CONTENT = join(ROOT, 'content');
+const SVG_DIR = join(ROOT, 'data', '.svg'); // 中间 SVG（出 PNG 用，不入周文件夹）
 
 const C = {
   bg: '#0b0f14', panel: '#10161d', card: '#141c25', border: '#223041', borderGreen: '#1c5c39',
@@ -41,20 +42,20 @@ async function latestFile(dir, prefix) {
 
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  await mkdir(OUTPUT, { recursive: true });
+  const now = new Date();
+  const week = ISO_WEEK(now);
+  await mkdir(SVG_DIR, { recursive: true });
   const frameMap = Object.fromEntries(config.frameworks.map((f) => [f.id, f]));
   const relFile = await latestFile(DATA_DIR, 'releases-');
   const trFile = await latestFile(DATA_DIR, 'trends-');
-  const zhCandidates = (await readdir(WEEKLY_DIR)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
-  const zhPath = zhCandidates.length ? join(WEEKLY_DIR, zhCandidates[0]) : null;
+  const zhCandidates = (await readdir(CONTENT)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
+  const zhPath = zhCandidates.length ? join(CONTENT, zhCandidates[0]) : null;
   if (!relFile || !trFile) { console.error('缺数据，请先跑 collect + trends'); process.exit(1); }
   const releases = JSON.parse(await readFile(relFile, 'utf8'));
   const trends = JSON.parse(await readFile(trFile, 'utf8'));
   const zh = zhPath ? JSON.parse(await readFile(zhPath, 'utf8')) : { frameworks: {} };
 
-  const now = new Date();
   const date = now.toISOString().slice(0, 10);
-  const week = ISO_WEEK(now);
   const fmtd = (d) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
   const dateRange = `${fmtd(new Date(now.getTime() - 6 * 86400000))} — ${fmtd(now)}`;
 
@@ -253,7 +254,7 @@ async function main() {
   parts.push('</svg>');
   const body = parts.join('\n');
   const svg = body.replace(/"height="H"/, `"height="${Math.ceil(Y)}"`).replace(/viewBox="0 0 820 H"/, `viewBox="0 0 820 ${Math.ceil(Y)}"`);
-  const out = join(OUTPUT, 'weekly-infographic.svg');
+  const out = join(SVG_DIR, `${week}.svg`);
   await writeFile(out, svg, 'utf8');
   console.log(`已写入 ${out} (${W}x${Math.ceil(Y)})`);
 }

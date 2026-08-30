@@ -13,15 +13,20 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const OUTPUT = join(ROOT, 'output');
-const SRC = join(OUTPUT, 'weekly-infographic.svg');
-const OUT = join(OUTPUT, 'weekly-infographic.png');
+const WEEKLY = join(ROOT, 'weekly');
+const SVG_DIR = join(ROOT, 'data', '.svg');
+
+const ISO_WEEK = (d) => `${d.getUTCFullYear()}-W${String(Math.ceil(((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7)).padStart(2, '0')}`;
+const week = ISO_WEEK(new Date());
+const SRC = join(SVG_DIR, `${week}.svg`);
+const weekDir = join(WEEKLY, week);
+const OUT = join(weekDir, `${week}.png`);
 
 const argIdx = process.argv.findIndex((a) => a === '--density');
 const DENSITY = argIdx > -1 ? Number(process.argv[argIdx + 1]) : 144;
 
 async function main() {
-  await mkdir(OUTPUT, { recursive: true });
+  await mkdir(weekDir, { recursive: true });
   await stat(SRC);
   let sharp;
   try {

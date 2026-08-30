@@ -10,10 +10,10 @@
 
 ## 它能做什么
 
-- **信息图式一图流**：深色主题的纵向长图（HTML → 可导出 PNG），一图看懂本周各跨端框架的新动态。（`output/weekly-infographic.html`）
-- **Markdown 周报文档**：结构完整的周报正文。（`output/<YYYY-Www>.md`）
+- **信息图式一图流**：深色主题的纵向长图（HTML → 可导出 PNG），一图看懂本周各跨端框架的新动态。（`weekly/<周>/<周>.html`）
+- **Markdown 周报文档**：结构完整的周报正文。（`weekly/<周>/<周>.md`）
 - **趋势**：各方案按自身口径衡量（npm 周下载量 / cargo 下载量 / Stars 关注度），给出「本周 vs 上周」周环比。
-- **半自动**：脚本抓数据、出草稿，关键判断（中文更新内容）由你/AI 写入 `weekly/<周>.zh.json`。
+- **半自动**：脚本抓数据、出草稿，关键判断（中文更新内容）由你/AI 写入 `content/<周>.zh.json`。
 
 覆盖框架：**Flutter · React Native · Kotlin/Compose Multiplatform · Tauri · Electron · uni-app · Taro**
 
@@ -37,27 +37,27 @@
 ## 快速开始
 
 ```bash
-# 一键生成：采集 → 趋势 → 一图流 SVG/PNG + HTML → 文档（默认就出 PNG，无需浏览器）
+# 一键生成：采集 → 趋势 → 一图流 HTML + PNG + 周报文档（默认就出 PNG，无需浏览器）
 npm run build
 # 等价于 node scripts/one-shot.mjs
-# 产物写入 output/：weekly-infographic.svg / .png / .html + <YYYY-Www>.md
+# 产物写入 weekly/<周>/：<周>.html、<周>.png、<周>.md（每周一个文件夹，只三个文件）
 
 # 可选：想要「HTML 最高保真」的 PNG（需 Playwright + Chromium，比 sharp 版更贴近设计稿）
 npm i -D playwright && npx playwright install chromium
 npm run render-png
 ```
 
-默认 `npm run build` **自动用 sharp 生成 PNG**（无浏览器）；HTML 设计稿用于浏览器查看/打印，Playwright 是可选的更高保真 PNG 路径。
+默认 `npm run build` **自动用 sharp 生成 PNG**（无浏览器，源为 data/.svg 中间 SVG）；HTML 设计稿用于浏览器查看/打印，Playwright 是可选的更高保真 PNG 路径。
 
-生成后：
+生成后（**按周归档**）：
 
 | 产出 | 路径 | 说明 |
 | --- | --- | --- |
-| 信息图一图流 SVG | `output/weekly-infographic.svg` | 矢量图，可直接看/转 |
-| 一图流 PNG | `output/weekly-infographic.png` | 默认由 sharp 生成（无浏览器） |
-| 信息图一图流 HTML | `output/weekly-infographic.html` | 最高保真设计稿 |
-| 周报文档 | `output/<YYYY-Www>.md` | Markdown 周报 |
-| 预览入口 | `preview.html` | 浏览器预览 |
+| 一图流 HTML | `weekly/<周>/<周>.html` | 最高保真设计稿（每周一文件夹，仅 3 文件） |
+| 一图流 PNG | `weekly/<周>/<周>.png` | 默认由 sharp 生成（无浏览器） |
+| 周报文档 | `weekly/<周>/<周>.md` | Markdown 周报 |
+| 预览入口 | `preview.html` | 浏览器预览（= 最新一周 `weekly/latest.html`） |
+| 中文更新内容(输入) | `content/<周>.zh.json` | 人工/AI 每周填写 |
 
 ## 目录结构
 
@@ -67,17 +67,17 @@ npm run render-png
 ├── scripts/
 │   ├── collect.mjs              # GitHub Releases + npm 最新版本
 │   ├── trends.mjs               # npm 近 N 天逐日下载（ISO 周聚合）+ stars → 周环比
-│   ├── render-infographic.mjs   # 生成一图流 SVG（无浏览器出图源）
+│   ├── render-infographic.mjs   # 生成一图流 SVG（中间源，data/.svg）
 │   ├── render-png-sharp.mjs     # SVG → PNG（sharp，无浏览器）
 │   ├── render-html.mjs          # 生成信息图 HTML（最高保真设计稿）
 │   ├── render-doc.mjs           # 渲染 Markdown 周报文档
 │   ├── render-png.mjs           # （可选）Playwright 截图 HTML → PNG 长图
 │   └── one-shot.mjs             # 一键主流程入口
-├── assets/                      # （历史产物，已废弃；生成物统一进 output/）
-├── data/                        # 抓取数据（gitignore）
-├── output/                      # ★ 生成产物：一图流 svg/png/html + 周报 md（gitignore）
-├── weekly/                      # 输入：<周>.zh.json（各框架中文更新内容）+ template.md
-└── preview.html                 # 浏览器预览一图流（指向 output/）
+├── content/                     # 输入：<周>.zh.json（各框架中文更新内容）
+├── data/                        # 抓取数据 + data/.svg 中间 SVG（gitignore）
+├── weekly/                      # ★ 输出：每周一个文件夹 <周>/，只存 <周>.md/.html/.png（gitignore）
+│   └── latest.html              #   便捷预览（指向最新一周，gitignore）
+└── preview.html                 # 浏览器预览一图流（= weekly/latest.html）
 ```
 
 主流程只依赖 Node ≥18（自带 `fetch`）；`sharp`（无浏览器出 PNG）与 `playwright`（高保真 HTML→PNG）均为可选、按需安装。
@@ -86,18 +86,19 @@ npm run render-png
 
 采用「**模板化 HTML/CSS + 数据注入（+ Playwright 整页截图）**」：
 
-1. `render-html.mjs` 读取 `data/` 数据 + `weekly/<周>.zh.json` 中文内容，填充进深色主题 HTML 模板，生成 `output/weekly-infographic.html`；
-2. （可选）`render-png.mjs` 用 Playwright 整页截图，得到 `output/weekly-infographic.png` 长图；
-3. 浏览器直接打开 HTML 也能看 / 打印保存。
+1. `render-html.mjs` 读取 `data/` 数据 + `content/<周>.zh.json` 中文内容，填充进深色主题 HTML 模板，生成 `weekly/<周>/<周>.html`；
+2. `render-infographic.mjs` 生成中间 SVG 到 `data/.svg/<周>.svg`，`render-png-sharp.mjs` 用 sharp 转成 `weekly/<周>/<周>.png`（无浏览器）；
+3. `render-doc.mjs` 生成 `weekly/<周>/<周>.md`；
+4. （可选）`render-png.mjs` 用 Playwright 整页截图 HTML → `weekly/<周>/<周>.png`（最高保真）。
 
 一图流结构：
 
-- **顶部摘要条**：本周发布版本 / 最活跃框架 / 下载量最大框架 / 总 Stars
+- **顶部摘要条**：本周发布版本 / 最活跃框架 / 下载量最大框架 / 更新框架数
 - **各跨端方案使用趋势（一个折线图）**：**按各方案自身口径**（npm 周下载量，指数归一首周=100）；Tauri 走 cargo、Flutter/KMP 走 Stars，见下方口径表
-- **本周更新内容（主体，分版本、分类型、彩色）**：每个框架独立成块；框架下**每个版本一栏**，按「新增 / 修复 / 变更 / 破坏性」分类并用不同颜色标注（数据自动抓取 + 内容人工/AI 撰写于 `weekly/<周>.zh.json`）
+- **本周更新内容（主体，分版本、分类型、彩色）**：每个框架独立成块；框架下**每个版本一栏**，按「新增 / 修复 / 变更 / 破坏性」分类并用不同颜色标注（数据自动抓取 + 内容人工/AI 撰写于 `content/<周>.zh.json`）
 - **本期要点** + 数据源页脚
 
-> 流水线是**半自动**：`collect`/`trends` 自动抓数据，`render-html`/`render-doc` 从 `weekly/<周>.zh.json` 读取每框架的**中文更新描述**作为主体内容。你（或 AI）每周更新那份 `.zh.json` 即可。
+> 流水线是**半自动**：`collect`/`trends` 自动抓数据，`render-html`/`render-doc` 从 `content/<周>.zh.json` 读取每框架的**中文更新描述**作为主体内容。你（或 AI）每周更新那份 `.zh.json` 即可；`npm run build` 会把每周产物归档进 `weekly/<周>/`。
 
 > 调研结论：这类「一图流 / 一图读懂」信息图的主流做法是**模板化 HTML/CSS + 无头浏览器整页截图**（排版最接近设计稿、图表能力最强），其次才是程序化 SVG、ECharts 图表出图、在线设计工具（Canva/稿定/创客贴）、AI 生成等。本项目采用前者，并保留程序化 SVG 作为无浏览器环境的降级。
 

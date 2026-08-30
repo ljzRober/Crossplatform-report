@@ -42,10 +42,9 @@ async function main() {
     }
   }
   process.stdout.write('\n完成。\n');
-  process.stdout.write('  信息图 SVG \toutput/weekly-infographic.svg\n');
-  process.stdout.write('  一图流 PNG(默认/无浏览器) \toutput/weekly-infographic.png\n');
-  process.stdout.write('  信息图 HTML(最高保真) \toutput/weekly-infographic.html\n');
-  process.stdout.write('  周报文档 \toutput/<YYYY-Www>.md\n');
+  process.stdout.write('  周报文档 \tweekly/<周>/<周>.md\n');
+  process.stdout.write('  一图流 HTML \tweekly/<周>/<周>.html\n');
+  process.stdout.write('  一图流 PNG(无浏览器) \tweekly/<周>/<周>.png\n');
 }
 
 main().catch((e) => {

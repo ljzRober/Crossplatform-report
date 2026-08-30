@@ -16,15 +16,18 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const OUTPUT = join(ROOT, 'output');
-const SRC = join(OUTPUT, 'weekly-infographic.html');
-const OUT = join(OUTPUT, 'weekly-infographic.png');
+const WEEKLY = join(ROOT, 'weekly');
+
+const ISO_WEEK = (d) => `${d.getUTCFullYear()}-W${String(Math.ceil(((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7)).padStart(2, '0')}`;
+const week = ISO_WEEK(new Date());
+const SRC = join(WEEKLY, week, `${week}.html`);
+const OUT = join(WEEKLY, week, `${week}.png`);
 
 const argIdx = process.argv.findIndex((a) => a === '--scale');
 const SCALE = argIdx > -1 ? Number(process.argv[argIdx + 1]) : 2; // deviceScaleFactor，2 更清晰
 
 async function main() {
-  await mkdir(OUTPUT, { recursive: true });
+  await mkdir(join(WEEKLY, week), { recursive: true });
   await stat(SRC); // 确保 HTML 已生成
 
   let chromium;

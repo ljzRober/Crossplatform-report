@@ -14,9 +14,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
-const ASSETS = join(ROOT, 'assets');
 const WEEKLY = join(ROOT, 'weekly');
-const OUTPUT = join(ROOT, 'output');
+const CONTENT = join(ROOT, 'content');
 
 /** ISO 周号 */
 function isoWeek(date = new Date()) {
@@ -48,8 +47,11 @@ function bulletNotes(notes) {
 
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  await mkdir(WEEKLY, { recursive: true });
-  await mkdir(OUTPUT, { recursive: true });
+  const now = new Date();
+  const week = `${now.getUTCFullYear()}-W${String(isoWeek(now)).padStart(2, '0')}`;
+  const weekDir = join(WEEKLY, week);
+  await mkdir(weekDir, { recursive: true });
+  await mkdir(CONTENT, { recursive: true });
 
   const relFile = await latestFile('releases-');
   const trFile = await latestFile('trends-');
@@ -61,12 +63,10 @@ async function main() {
   const trendMap = Object.fromEntries((trends.frameworks || []).map((f) => [f.id, f]));
   const frameMap = Object.fromEntries(config.frameworks.map((f) => [f.id, f]));
 
-  // 中文更新内容（半自动：AI/人撰写于 weekly/<周>.zh.json）
-  const zhCandidates = (await readdir(WEEKLY)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
-  const zh = zhCandidates.length ? JSON.parse(await readFile(join(WEEKLY, zhCandidates[0]), 'utf8')) : { frameworks: {} };
+  // 中文更新内容（半自动：AI/人撰写于 content/<周>.zh.json）
+  const zhCandidates = (await readdir(CONTENT)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
+  const zh = zhCandidates.length ? JSON.parse(await readFile(join(CONTENT, zhCandidates[0]), 'utf8')) : { frameworks: {} };
 
-  const now = new Date();
-  const week = `${now.getUTCFullYear()}-W${String(isoWeek(now)).padStart(2, '0')}`;
   const date = now.toISOString().slice(0, 10);
   const fmtd = (d) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
   const dateRange = `${fmtd(new Date(now.getTime() - 6 * 86400000))} — ${fmtd(now)}`;
@@ -188,7 +188,7 @@ async function main() {
   md.push('> 【人工】下周关注点/预期里程碑。');
   md.push('');
 
-  const file = join(OUTPUT, `${week}.md`);
+  const file = join(weekDir, `${week}.md`);
   await writeFile(file, md.join('\n'), 'utf8');
   console.log(`已写入 ${file}`);
 }

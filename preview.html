@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>前端跨端技术周报 · 一图流预览</title>
+  <title>前端跨端技术周报 · 预览</title>
   <style>
     body { margin: 0; background: #0f151c; font-family: -apple-system, "Microsoft YaHei", sans-serif; }
     .bar { position: sticky; top: 0; background: #0b0f14; padding: 10px 16px; border-bottom: 1px solid #223041; font-size: 13px; color: #cdd6df; z-index: 2; }
@@ -12,8 +12,7 @@
   </style>
 </head>
 <body>
-  <div class="bar">这是 <b>HTML 设计稿版</b>的一图流（各框架更新日志为主体）。浏览器直接看的效果 = Playwright 截图得到的 PNG。
-   用 Playwright 出 PNG：<code>npm i -D playwright && npx playwright install chromium && npm run render-png</code></div>
-  <iframe src="output/weekly-infographic.html" title="前端跨端技术周报 · 一图流"></iframe>
+  <div class="bar">本周一图流预览（<b>weekly/latest.html</b> = 最新一周）。历史周报见 <b>weekly/&lt;周&gt;/</b>（周/周.html、周.md、周.png）。</div>
+  <iframe src="weekly/latest.html" title="前端跨端技术周报 · 一图流"></iframe>
 </body>
 </html>

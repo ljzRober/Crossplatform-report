@@ -18,7 +18,7 @@ const ROOT = join(__dirname, '..');
 const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
 const WEEKLY_DIR = join(ROOT, 'weekly');
-const OUTPUT = join(ROOT, 'output');
+const CONTENT = join(ROOT, 'content');
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const num = (n) => (n == null ? '—' : Number(n).toLocaleString('en-US'));
@@ -32,22 +32,22 @@ async function latestFile(dir, prefix) {
 
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  await mkdir(OUTPUT, { recursive: true });
+  const now = new Date();
+  const week = ISO_WEEK(now);
+  const weekDir = join(WEEKLY_DIR, week);
+  await mkdir(weekDir, { recursive: true });
   const frameMap = Object.fromEntries(config.frameworks.map((f) => [f.id, f]));
 
   const relFile = await latestFile(DATA_DIR, 'releases-');
   const trFile = await latestFile(DATA_DIR, 'trends-');
-  const zhFile = await latestFile(WEEKLY_DIR, '');
-  let zhCandidates = (await readdir(WEEKLY_DIR)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
-  const zhPath = zhCandidates.length ? join(WEEKLY_DIR, zhCandidates[0]) : null;
+  const zhCandidates = (await readdir(CONTENT)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
+  const zhPath = zhCandidates.length ? join(CONTENT, zhCandidates[0]) : null;
   if (!relFile || !trFile) { console.error('缺数据，请先跑 collect + trends'); process.exit(1); }
   const releases = JSON.parse(await readFile(relFile, 'utf8'));
   const trends = JSON.parse(await readFile(trFile, 'utf8'));
   const zh = zhPath ? JSON.parse(await readFile(zhPath, 'utf8')) : { frameworks: {} };
 
-  const now = new Date();
   const date = now.toISOString().slice(0, 10);
-  const week = ISO_WEEK(now);
   const fmtd = (d) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
   const dateRange = `${fmtd(new Date(now.getTime() - 6 * 86400000))} — ${fmtd(now)}`;
 
@@ -196,8 +196,10 @@ async function main() {
     <footer><span>数据来源：GitHub Releases / npm downloads / GitHub Stars · 生成于 ${esc(date)}</span><span>第 ${esc(week)} 周</span></footer>
   </body></html>`;
 
-  const out = join(OUTPUT, 'weekly-infographic.html');
+  const out = join(weekDir, `${week}.html`);
   await writeFile(out, html, 'utf8');
+  // 便捷预览：weekly/latest.html 指向当前周 HTML
+  await writeFile(join(WEEKLY_DIR, 'latest.html'), html, 'utf8');
   console.log(`已写入 ${out}`);
 }
 
