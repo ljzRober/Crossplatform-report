@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * render-png.mjs
- * 用 Playwright 把 assets/weekly-infographic.html 截图成一张 PNG 长图（一图流）。
- * 产出：assets/weekly-infographic.png
+ * render-png.mjs  —— 浏览器渲染出 PNG（最高保真，推荐用来出一图流图片）
+ * 用 Playwright 打开 output/weekly-infographic.html，整页截成一张 PNG 长图。
+ * 产出：output/weekly-infographic.png
  *
- * 用法：
- *   1) npm i -D playwright && npx playwright install chromium   # 首次
- *   2) node scripts/render-png.mjs
- * 若未安装 playwright，则提示改用浏览器打开 HTML 另存/打印。
+ * 用法（在你本机执行，需能运行 Chromium）：
+ *   npm i -D playwright && npx playwright install chromium
+ *   node scripts/render-png.mjs
+ * 若未安装 playwright，提示你用浏览器打开 HTML 另存/打印。
  */
-import { readFile, mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, stat } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +19,9 @@ const ROOT = join(__dirname, '..');
 const OUTPUT = join(ROOT, 'output');
 const SRC = join(OUTPUT, 'weekly-infographic.html');
 const OUT = join(OUTPUT, 'weekly-infographic.png');
+
+const argIdx = process.argv.findIndex((a) => a === '--scale');
+const SCALE = argIdx > -1 ? Number(process.argv[argIdx + 1]) : 2; // deviceScaleFactor，2 更清晰
 
 async function main() {
   await mkdir(OUTPUT, { recursive: true });
@@ -35,12 +39,13 @@ async function main() {
 
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 920, height: 1200 }, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: { width: 960, height: 1200 }, deviceScaleFactor: SCALE });
     await page.goto('file:///' + SRC.replace(/\\/g, '/'));
-    await page.waitForTimeout(400);
-    const el = await page.$('body');
-    await el.screenshot({ path: OUT });
-    console.log(`已写入 ${OUT}`);
+    // 等字体就绪，避免中文首帧缺失
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const buf = await page.screenshot({ path: OUT, fullPage: true });
+    console.log(`已写入 ${OUT}（全页截图，scale=${SCALE}，${buf.length} bytes）`);
   } finally {
     await browser.close();
   }

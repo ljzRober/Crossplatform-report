@@ -209,7 +209,7 @@ async function main() {
     Y += 46 + 10;
 
     if (!vers.length) {
-      parts.push(text(P + 34, Y, truncate(f.zh?.intro || '本周无新版本发布。', 60), { size: 13, fill: C.muted }));
+      parts.push(text(P + 34, Y, truncate(f.zh?.intro || '本周无新版本发布。', 50), { size: 13, fill: C.muted }));
       Y += 22;
     } else {
       for (const v of vers) {
@@ -224,7 +224,7 @@ async function main() {
           const pillW = 62;
           parts.push(rect(P + 16, iy - 13, pillW, 20, hex(cc, 0.15), 10, hexA(cc)));
           parts.push(text(P + 16 + pillW / 2, iy, cat, { size: 11, fill: cc, weight: 700, anchor: 'middle' }));
-          parts.push(text(P + 16 + pillW + 12, iy, truncate(items.join('；'), 66), { size: 12, fill: C.muted }));
+          parts.push(text(P + 16 + pillW + 12, iy, truncate(items.join('；'), 36), { size: 12, fill: C.muted }));
           iy += 24;
         }
         Y += bh + 10;
