@@ -1,0 +1,105 @@
+# 前端跨端技术周报生成器
+
+> 一行命令，产出「信息图式一图流 + Markdown 周报」。以一周内所有跨端框架的**更新日志**为主体，趋势与摘要为辅，趋势用**真实多周数据**并说明本周较上周变化。
+
+<p align="left">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-34d399.svg" alt="MIT License"/></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D18-34d399.svg" alt="Node >=18"/>
+  <img src="https://img.shields.io/badge/type-module-34d399.svg" alt="ESM"/>
+</p>
+
+## 它能做什么
+
+- **信息图式一图流**：深色主题的纵向长图（HTML → 可导出 PNG），一图看懂本周各跨端框架的新动态。（`assets/weekly-infographic.html`）
+- **Markdown 周报文档**：结构完整的周报正文。（`weekly/<YYYY-Www>.md`）
+- **真实趋势**：拉 npm 近 70 天逐日下载量，按 ISO 周聚合，曲线不是单点，并给出「本周 vs 上周」周环比。
+- **半自动**：脚本抓数据、出草稿，关键判断留给你人工润色，避免信息出错。
+
+覆盖框架：**Flutter · React Native · Kotlin/Compose Multiplatform · Tauri · Electron · uni-app · Taro**
+
+## 快速开始
+
+```bash
+# 一键生成（采集 → 趋势 → 一图流 HTML → 文档）
+npm run build
+# 等价于 node scripts/one-shot.mjs
+
+# 想把一图流导出为 PNG 长图（首次需装 Chromium）
+npm i -D playwright && npx playwright install chromium
+npm run render-png
+```
+
+生成后：
+
+| 产出 | 路径 |
+| --- | --- |
+| 信息图一图流（设计稿） | `assets/weekly-infographic.html` |
+| 一图流 PNG（可选） | `assets/weekly-infographic.png` |
+| 周报文档 | `weekly/<YYYY-Www>.md` |
+| 预览入口 | `preview.html` |
+
+## 目录结构
+
+```
+├── config/
+│   └── frameworks.json          # 各框架信息源（增删框架改这里）
+├── scripts/
+│   ├── collect.mjs              # GitHub Releases + npm 最新版本
+│   ├── trends.mjs               # npm 近 N 天逐日下载（ISO 周聚合）+ stars → 周环比
+│   ├── render-html.mjs          # 生成信息图式一图流 HTML（各框架更新日志为主体）
+│   ├── render-doc.mjs           # 渲染 Markdown 周报文档
+│   ├── render-png.mjs           # Playwright 截图 HTML → PNG 长图
+│   ├── render-infographic.mjs   # （可选）无浏览器环境的 SVG 降级版
+│   └── one-shot.mjs             # 一键主流程入口
+├── assets/                      # 生成的一图流（html/svg，gitignore）
+├── data/                        # 抓取数据（gitignore）
+├── weekly/                      # 周报文档（template.md 为结构模板）
+└── preview.html                 # 浏览器预览一图流
+```
+
+主流程只依赖 Node ≥18（自带 `fetch`），**无需第三方依赖**即可生成；`playwright` 仅在导出 PNG 时需要。
+
+## 一图流是怎么生成的
+
+采用「**模板化 HTML/CSS + 数据注入（+ Playwright 整页截图）**」：
+
+1. `render-html.mjs` 读取 `data/` 数据，填充进深色主题 HTML 模板，生成 `assets/weekly-infographic.html`；
+2. （可选）`render-png.mjs` 用 Playwright 整页截图，得到 `assets/weekly-infographic.png` 长图；
+3. 浏览器直接打开 HTML 也能看 / 打印保存。
+
+一图流结构：
+
+- **顶部摘要条**：本周发布版本 / 最活跃框架 / 下载量环比 / 总 Stars
+- **趋势（辅）**：下载量最大框架近 8 周柱状图 + 各框架「本周 vs 上周」周环比
+- **本周更新日志（主）**：每个框架一张卡片（本周版本 + 日期 + 亮点），无更新则标注
+- **本期要点** + 数据源页脚
+
+> 调研结论：这类「一图流 / 一图读懂」信息图的主流做法是**模板化 HTML/CSS + 无头浏览器整页截图**（排版最接近设计稿、图表能力最强），其次才是程序化 SVG、ECharts 图表出图、在线设计工具（Canva/稿定/创客贴）、AI 生成等。本项目采用前者，并保留程序化 SVG 作为无浏览器环境的降级。
+
+## 趋势数据说明
+
+- `trends.mjs` 拉 npm `range` 接口近 70 天逐日下载量，按 **ISO 周**聚合，形成多周序列（真曲线）。
+- 计算**本周（最近 7 天）vs 上周（前 7 天）** 的环比，写入 `data/trends-<date>.json`。
+- GitHub Stars 只能取当前值（GitHub 不提供历史），故作快照展示；长期走势靠每周累积。
+- Flutter / KMP 不是 npm 包，无下载量，趋势表显示 `—`。
+
+## 配置
+
+改 `config/frameworks.json` 增删框架（每项含 `githubRepo` / `npm` / `category` / `color`），脚本自动适配，无需改代码。
+
+## 常见问题
+
+- **环境时钟**：脚本用 `new Date()` 算「本周」与文件名，沙箱时钟不准会影响周窗口，请以真实日期核对。
+- **GitHub 限流**：匿名每小时 60 次，本项目 7 框架约 14 次请求，够用；更快/更多请设 `GITHUB_TOKEN`。
+- **npm 请求头**：npm registry 对 `Accept` 敏感（用 `npm/10.9.8 node` + `application/json`），改 `npmHeaders()` 时别回退成 GitHub 的 `application/vnd.github+json`（会 406）。
+- **release notes**：长文会被截断、标题/引用符号被清洗，适合做草稿，重要信息请人工补全。
+
+## 扩展
+
+- **定时自动化**：用 GitHub Actions `schedule`（如每周一 `npm run build`）自动抓取。
+- **文档站化**：把 `weekly/*.md` 交给 VitePress / mdBook 做归档检索。
+- **改一图流样式**：直接调 `scripts/render-html.mjs` 里的 HTML/CSS。
+
+## 许可
+
+[MIT License](LICENSE) © 2026 ljzRober

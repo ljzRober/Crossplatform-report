@@ -1,0 +1,90 @@
+{
+  "$schema": "./frameworks.schema.json",
+  "since": "2025-01-01",
+  "frameworks": [
+    {
+      "id": "flutter",
+      "name": "Flutter",
+      "category": "自绘 UI 跨端",
+      "homepage": "https://docs.flutter.dev/release/whats-new",
+      "changesUrl": "https://docs.flutter.dev/release/archive-whats-new",
+      "githubRepo": "flutter/flutter",
+      "npm": null,
+      "color": "#02569B",
+      "focus": ["移动端", "桌面端", "Web", "自绘渲染"],
+      "keywords": ["flutter", "dart"]
+    },
+    {
+      "id": "react-native",
+      "name": "React Native",
+      "category": "自绘/原生桥跨端",
+      "homepage": "https://reactnative.dev/blog",
+      "changesUrl": "https://reactnative.dev/blog",
+      "githubRepo": "facebook/react-native",
+      "npm": "react-native",
+      "color": "#61DAFB",
+      "focus": ["移动端", "原生桥"],
+      "keywords": ["react native", "reactnative", "rn"]
+    },
+    {
+      "id": "kmp",
+      "name": "Kotlin Multiplatform / Compose Multiplatform",
+      "category": "Kotlin 跨端 + 自绘 UI",
+      "homepage": "https://www.jetbrains.com/kotlin-multiplatform/",
+      "changesUrl": "https://blog.jetbrains.com/kotlin/",
+      "githubRepo": "JetBrains/kotlin",
+      "npm": null,
+      "color": "#7F52FF",
+      "focus": ["移动端", "桌面端", "共享逻辑", "Compose"],
+      "keywords": ["kotlin multiplatform", "compose multiplatform", "kmp"]
+    },
+    {
+      "id": "tauri",
+      "name": "Tauri",
+      "category": "桌面/Web 栈封装",
+      "homepage": "https://tauri.app",
+      "changesUrl": "https://github.com/tauri-apps/tauri/releases",
+      "githubRepo": "tauri-apps/tauri",
+      "npm": "@tauri-apps/cli",
+      "color": "#24C8DB",
+      "focus": ["桌面端", "Rust", "体积小"],
+      "keywords": ["tauri"]
+    },
+    {
+      "id": "electron",
+      "name": "Electron",
+      "category": "桌面/Web 栈封装",
+      "homepage": "https://www.electronjs.org",
+      "changesUrl": "https://www.electronjs.org/blog",
+      "githubRepo": "electron/electron",
+      "npm": "electron",
+      "color": "#47848F",
+      "focus": ["桌面端", "Chromium + Node"],
+      "keywords": ["electron"]
+    },
+    {
+      "id": "uni-app",
+      "name": "uni-app",
+      "category": "小程序/多端编译",
+      "homepage": "https://uniapp.dcloud.net.cn",
+      "changesUrl": "https://github.com/dcloudio/uni-app/releases",
+      "githubRepo": "dcloudio/uni-app",
+      "npm": "@dcloudio/uni-app",
+      "color": "#2B9939",
+      "focus": ["小程序", "H5", "App"],
+      "keywords": ["uni-app", "uniapp"]
+    },
+    {
+      "id": "taro",
+      "name": "Taro",
+      "category": "小程序/多端编译",
+      "homepage": "https://taro.jd.com",
+      "changesUrl": "https://github.com/NervJS/taro/releases",
+      "githubRepo": "NervJS/taro",
+      "npm": "@tarojs/cli",
+      "color": "#1478FF",
+      "focus": ["小程序", "React", "多端编译"],
+      "keywords": ["taro"]
+    }
+  ]
+}

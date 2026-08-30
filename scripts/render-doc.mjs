@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+/**
+ * render-doc.mjs
+ * 把 collect/trends 的数据 + 一图流源文件，渲染成一份 Markdown 周报。
+ * 产出：weekly/<YYYY-Www>.md
+ *
+ * 用法：node scripts/render-doc.mjs
+ */
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+const CONFIG = join(ROOT, 'config', 'frameworks.json');
+const DATA_DIR = join(ROOT, 'data');
+const ASSETS = join(ROOT, 'assets');
+const WEEKLY = join(ROOT, 'weekly');
+
+/** ISO 周号 */
+function isoWeek(date = new Date()) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
+}
+
+async function latestFile(prefix) {
+  const files = (await readdir(DATA_DIR)).filter((f) => f.startsWith(prefix)).sort().reverse();
+  if (!files.length) return null;
+  return join(DATA_DIR, files[0]);
+}
+
+const esc = (s) => String(s || '').replace(/[|]/g, '\\|').trim();
+
+function bulletNotes(notes) {
+  return notes
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => l.replace(/^#{1,6}\s*/, '').replace(/^>\s*/, '').replace(/^[-*+]\s*/, '').trim())
+    .filter((l) => l.length > 2 && !/^(-{2,}|\*{2,}|={2,})$/.test(l))
+    .slice(0, 10)
+    .map((l) => `- ${l}`);
+}
+
+async function main() {
+  const config = JSON.parse(await readFile(CONFIG, 'utf8'));
+  await mkdir(WEEKLY, { recursive: true });
+
+  const relFile = await latestFile('releases-');
+  const trFile = await latestFile('trends-');
+  if (!relFile) {
+    console.warn('未找到 releases 数据，先运行：npm run collect');
+  }
+  const releases = relFile ? JSON.parse(await readFile(relFile, 'utf8')) : { frameworks: [] };
+  const trends = trFile ? JSON.parse(await readFile(trFile, 'utf8')) : { frameworks: [] };
+  const trendMap = Object.fromEntries((trends.frameworks || []).map((f) => [f.id, f]));
+  const frameMap = Object.fromEntries(config.frameworks.map((f) => [f.id, f]));
+
+  const now = new Date();
+  const week = `${now.getUTCFullYear()}-W${String(isoWeek(now)).padStart(2, '0')}`;
+  const date = now.toISOString().slice(0, 10);
+
+  let md = [];
+  md.push(`# 前端跨端技术周报`);
+  md.push('');
+  md.push(`> 第 ${week} 周 · 生成于 ${date} · 覆盖 ${config.frameworks.map((f) => f.name).join('、')}`);
+  md.push('');
+
+  // TL;DR 占位（半自动：留给人工）
+  md.push('## 本期速览 (TL;DR)');
+  md.push('');
+  md.push('> 下面是为 AI 生成的速度，请人工校对/润色后发布。');
+  md.push('');
+  const notable = releases.frameworks
+    .flatMap((f) => (f.releases || []).map((r) => `- ${f.name} **${r.tag}**(${r.published})${r.prerelease ? ' [pre]' : ''}`))
+    .slice(0, 12);
+  md.push(notable.length ? notable.join('\n') : '- 本周暂无正式版本更新');
+  md.push('');
+
+  // 一图流
+  md.push('## 一图流');
+  md.push('');
+  md.push('### 生态思维导图');
+  md.push('');
+  md.push('```mermaid');
+  md.push((await readFile(join(ASSETS, 'mindmap.mmd'), 'utf8')).trim());
+  md.push('```');
+  md.push('');
+  md.push('### 趋势 · GitHub Stars');
+  md.push('');
+  md.push('```mermaid');
+  md.push((await readFile(join(ASSETS, 'trend-stars.mmd'), 'utf8')).trim());
+  md.push('```');
+  md.push('');
+  md.push('### 趋势 · npm 周下载量');
+  md.push('');
+  md.push('```mermaid');
+  md.push((await readFile(join(ASSETS, 'trend-downloads.mmd'), 'utf8')).trim());
+  md.push('```');
+  md.push('');
+
+  // 更新日志
+  md.push('## 更新日志（本周）');
+  md.push('');
+  for (const fw of releases.frameworks) {
+    const cf = frameMap[fw.id] || {};
+    md.push(`### ${fw.name}`);
+    const versions = [];
+    if (fw.npm?.version) versions.push(fw.npm.version);
+    if (fw.releases?.length) {
+      for (const r of fw.releases) versions.push(`${r.tag.replace(/^v/, '')}${r.prerelease ? '(pre)' : ''}`);
+    }
+    // 去重（npm version 与 release tag 很可能相同）
+    const uniq = [...new Set(versions)];
+    if (uniq.length) md.push(`**最新：** ${uniq.join(' · ')}`);
+    md.push('');
+    if (fw.releases?.length) {
+      for (const r of fw.releases) {
+        md.push(`#### [${r.tag}](${r.url}) · ${r.published}${r.prerelease ? ' · pre-release' : ''}`);
+        md.push('');
+        const b = bulletNotes(r.notes);
+        if (b.length) md.push(...b, '');
+      }
+    } else {
+      md.push('> 本周无正式版本更新。');
+      md.push('');
+    }
+  }
+
+  // 趋势数据表
+  md.push('## 趋势数据');
+  md.push('');
+  md.push('| 框架 | GitHub Stars | npm 周下载量 | 周环比 |');
+  md.push('| --- | ---: | ---: | ---: |');
+  for (const fw of trends.frameworks) {
+    const stars = fw.stars?.stars != null ? fw.stars.stars.toLocaleString() : '—';
+    const dl = fw.npmDownloads?.thisWeek != null ? fw.npmDownloads.thisWeek.toLocaleString() : '—';
+    const d = fw.npmDownloads?.deltaPct;
+    const chg = d != null ? `${d > 0 ? '+' : ''}${d}%` : '—';
+    md.push(`| ${esc(fw.name)} | ${stars} | ${dl} | ${chg} |`);
+  }
+  md.push('');
+
+  // 观察与趋势（留给人工）
+  md.push('## 观察与趋势解读');
+  md.push('');
+  md.push('> 【人工】这里结合本周 release 与数据，写 2-3 条趋势判断。');
+  md.push('');
+
+  md.push('## 下周预告');
+  md.push('');
+  md.push('> 【人工】下周关注点/预期里程碑。');
+  md.push('');
+
+  const file = join(WEEKLY, `${week}.md`);
+  await writeFile(file, md.join('\n'), 'utf8');
+  console.log(`已写入 ${file}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
