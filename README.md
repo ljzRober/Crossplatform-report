@@ -37,15 +37,16 @@
 ## 快速开始
 
 ```bash
-# 一键生成：采集 → 趋势 → 一图流 HTML + PNG(浏览器渲染) + 周报文档
-npm run build
-# 等价于 node scripts/one-shot.mjs
-# 产物写入 weekly/<周>/：<周>.html、<周>.png、<周>.md（每周一个文件夹，只三个文件）
+# ★ 一键生成（推荐）：自动装 playwright/Chromium(首次) → 生成全部产物（含浏览器渲染 PNG）
+npm run gen
+# 或 Windows 双击「一键生成.bat」；跳过 PNG：npm run gen -- --skip-png
 
-# PNG 由浏览器渲染 HTML 后截取（Playwright），首次需装 Chromium
-npm i -D playwright && npx playwright install chromium
-npm run render-png
+# 只生成（假设依赖已装好；无浏览器时 PNG 会跳过）
+npm run build            # 等价于 node scripts/one-shot.mjs
 ```
+
+- `npm run gen`（`scripts/generate.mjs`）：首次自动 `npm i -D playwright` + `npx playwright install chromium`，然后 `collect → trends → render-html → render-png(浏览器截图) → render-doc`。
+- 产物写入 `weekly/<周>/`：`<周>.html`、`<周>.png`、`<周>.md`（每周一文件夹，只 3 个文件）。
 
 默认 `npm run build` 会依次：抓数据 → 生成 HTML → **用 Playwright 打开 HTML 整页截取 PNG（浏览器渲染）** → 生成 Markdown。**PNG 就是浏览器渲染后的样子的截图**（不是 SVG 转换）。未装 playwright 时会跳过 PNG 并提示。
 
@@ -70,7 +71,8 @@ npm run render-png
 │   ├── render-html.mjs          # 生成信息图 HTML（最高保真设计稿）
 │   ├── render-png.mjs           # Playwright 浏览器渲染 HTML → PNG 截图
 │   ├── render-doc.mjs           # 渲染 Markdown 周报文档
-│   └── one-shot.mjs             # 一键主流程入口
+│   ├── one-shot.mjs             # 一键主流程（只生成，假设依赖已装）
+│   └── generate.mjs             # ★ 一键（自动装依赖 + 生成，含浏览器 PNG）
 ├── content/                     # 输入：<周>.zh.json（各框架中文更新内容）
 ├── data/                        # 抓取数据（gitignore）
 ├── weekly/                      # ★ 输出：每周一个文件夹 <周>/，只存 <周>.md/.html/.png（gitignore）

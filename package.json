@@ -14,6 +14,10 @@
     "render-doc": "node scripts/render-doc.mjs",
     "render-png": "node scripts/render-png.mjs",
     "one-shot": "node scripts/one-shot.mjs",
-    "build": "node scripts/one-shot.mjs"
+    "build": "node scripts/one-shot.mjs",
+    "gen": "node scripts/generate.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
   }
 }
