@@ -1,0 +1,142 @@
+{
+  "week": "2026-W36",
+  "generatedAt": "2026-09-06",
+  "insights": [
+    "Electron 是本周最活跃方案：42/43/44 三个维护分支在 8/31、9/1、9/4 三天密集推送 8 个正式版本，多为跨分支同步的 bug 修复与上游 Chromium/V8/ANGLE 回传；45.0.0 进入 alpha.4，新增 iCloud Keychain 通行密钥、disableWakeLocks、getIsolatedWorlds 等能力。",
+    "Kotlin Multiplatform 2.4.20-RC3（pre）落地，主要修复编译器在可空实参经 suspend 转换时的崩溃，距离 2.4.20 稳定版更近一步。",
+    "趋势面：本周各方案 npm/cargo 下载量普遍环比回落（React Native -20.2%、Tauri -23.1%、Electron -16.8%、Taro -24%），多为单周波动，宜结合更长周期判断而非直接视为趋势反转。",
+    "小程序/多端编译侧：uni-app 推进 3.0.0 新一代 Alpha、Taro 发布 4.2.2 beta.1，均在为下一轮多端编译能力迭代蓄力。"
+  ],
+  "nextWeek": "关注点：(1) Electron 45.0.0 alpha 是否进入 beta、macOS 跨平台窗口状态/菜单 badge 等 API 落地；(2) Kotlin 2.4.20 正式版能否本周发布；(3) React Native 0.88.0 是否放出首个 RC；各方案下载量是否企稳。",
+  "frameworks": {
+    "flutter": {
+      "intro": "本周无新版本发布，整体保持稳定；可关注官方 What's New 与生态动态。",
+      "versions": []
+    },
+    "react-native": {
+      "intro": "本周无正式版本发布（0.88.0 仍在 nightly 阶段推进）；生态持续围绕 Bridgeless / New Architecture 演进。",
+      "versions": []
+    },
+    "kmp": {
+      "versions": [
+        {
+          "version": "2.4.20-RC3",
+          "date": "2026-09-02",
+          "pre": true,
+          "cats": {
+            "修复": ["编译器：修正将可空实参经 suspend 转换推到可空期望类型时触发的编译崩溃（KT-88953）"]
+          }
+        }
+      ]
+    },
+    "tauri": {
+      "intro": "本周无新版本发布（crates.io 主 crate 稳定版 v2.11.5；npm CLI v2.11.4）。基于 Rust + 系统 WebView 的桌面方案持续演进。",
+      "versions": []
+    },
+    "electron": {
+      "versions": [
+        {
+          "version": "44.2.0",
+          "date": "2026-09-04",
+          "pre": false,
+          "cats": {
+            "修复": ["协议处理器内 net.request 分块上传流在请求失败/中止时悬挂不结算", "ASAR 完整性校验失败导致的 Windows 间歇性崩溃改为按预期以退出码 1 结束", "渲染进程大量 IPC 消息导致的崩溃", "派生自 node::ObjectWrap 的原生模块在 Node.js 24.19+ 的 GC 期间中止"]
+          }
+        },
+        {
+          "version": "44.1.1",
+          "date": "2026-09-01",
+          "pre": false,
+          "cats": {
+            "修复": ["chrome.tabs.query() 在无 tabs 权限/主机访问时泄漏 url 与 title", "跨 contextBridge 传含抛错 getter 数组/选项对象导致渲染与主/utility 进程崩溃", "Linux 启动时 Pango 与主线程初始化 fontconfig 的竞态崩溃", "跨 contextBridge 属性 getter 抛出的异常被吞掉而非回抛"]
+          }
+        },
+        {
+          "version": "44.1.0",
+          "date": "2026-08-31",
+          "pre": false,
+          "cats": {
+            "修复": ["fs.constants 的 O_DIRECTORY/O_NOFOLLOW/O_DIRECT 在 Linux arm64/armv7l 上误持 x86 值导致目录打开 EINVAL", "webContents.executeJavaScriptInIsolatedWorld 在 worldId 非整数时解析为 undefined", "webContents.print() 正确遵循 printBackground / 打印机默认 duplex", "macOS 上 WebAuthn Touch ID 相关崩溃"]
+          }
+        },
+        {
+          "version": "43.6.0",
+          "date": "2026-09-04",
+          "pre": false,
+          "cats": {
+            "新增": ["macOS 14+ MenuItem 新增 badge 属性显示计数/自定义文本", "webContents.caretBrowsingEnabled 用于开关 WebContents 的光标浏览"],
+            "修复": ["macOS 多行文本字段中 VoiceOver 盲文显示错误行", "net.request 分块上传流悬挂", "ASAR 完整性校验崩溃", "menu.popup 离屏渲染窗口帧导致的潜在崩溃"]
+          }
+        },
+        {
+          "version": "42.11.2",
+          "date": "2026-09-04",
+          "pre": false,
+          "cats": {
+            "修复": ["大量 IPC 消息后应用崩溃", "node::ObjectWrap GC 中止"],
+            "变更": ["回传上游 ANGLE/Chromium/Skia/V8 修复"]
+          }
+        },
+        {
+          "version": "42.11.1",
+          "date": "2026-09-01",
+          "pre": false,
+          "cats": {
+            "修复": ["回传修复 CVE-2026-15764 至 CVE-2026-15778 等 15 项安全漏洞", "chrome.tabs.query() 权限泄漏", "跨 contextBridge 抛错 getter 崩溃"]
+          }
+        },
+        {
+          "version": "45.0.0-alpha.4",
+          "date": "2026-09-03",
+          "pre": true,
+          "cats": {
+            "新增": ["app.configureWebAuthn() 启用 macOS iCloud Keychain 通行密钥", "WebPreferences 新增 disableWakeLocks 选项", "webFrame.getIsolatedWorlds() 与 isolated-world-created 事件", "net.request/net.fetch 支持 select-client-certificate 事件", "process.getSystemMemoryInfo() 在 Linux 上新增 available 字段"],
+            "修复": ["chrome.tabs.query() 权限泄漏（与稳定分支同步）", "Linux 启动 Pango/fontconfig 竞态崩溃"]
+          }
+        }
+      ]
+    },
+    "uni-app": {
+      "intro": "本周无正式版本发布（当前最新 2.0.2-5020420260813001）；8/31 发布了 2.0.2 与 3.0.0 的 alpha 预发布构建。",
+      "versions": [
+        {
+          "version": "3.0.0-alpha-5020520260829001",
+          "date": "2026-08-31",
+          "pre": true,
+          "cats": {
+            "新增": ["新一代 3.0.0 分支 Alpha 构建，围绕多端编译能力演进"]
+          }
+        },
+        {
+          "version": "2.0.2-alpha-5020520260829001",
+          "date": "2026-08-31",
+          "pre": true,
+          "cats": {
+            "变更": ["2.0.2 分支 Alpha 构建，持续适配小程序/H5/App 多端"]
+          }
+        }
+      ]
+    },
+    "taro": {
+      "intro": "本周无正式版本发布（当前最新 v4.2.1）；9/1–9/2 发布 4.2.2 的 alpha.2 与 beta.1 预发布构建。",
+      "versions": [
+        {
+          "version": "4.2.2-beta.1",
+          "date": "2026-09-02",
+          "pre": true,
+          "cats": {
+            "变更": ["4.2.2 首个 Beta，面向多端编译与依赖升级的预发布"]
+          }
+        },
+        {
+          "version": "4.2.2-alpha.2",
+          "date": "2026-09-01",
+          "pre": true,
+          "cats": {
+            "变更": ["4.2.2 Alpha 2 构建"]
+          }
+        }
+      ]
+    }
+  }
+}

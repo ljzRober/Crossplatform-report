@@ -1,0 +1,268 @@
+{
+  "week": "2026-W37",
+  "generatedAt": "2026-09-13",
+  "tldr": [
+    "Kotlin **2.4.20** 正式版（9/7）发布，标准库新增协程堆栈跟踪恢复，Kotlin/Native 新增 Swift 导出与 SwiftPM 支持",
+    "Compose Multiplatform **1.13.0-alpha01**（9/10）开启 1.13 线：桌面端支持 AppCDS/AOT 启动加速，Android 最低 SDK 提到 24",
+    "Tauri 发布首个 v3 预览 **tauri v3.0.0-alpha.0**（9/13），CLI 改为从依赖推断 WebView 运行时，属破坏性变更",
+    "Electron **44.3.0**、**43.7.0**、**42.11.3** 三个稳定分支同周发版，**45.0.0-alpha.5/6** 推进，46.0.0 nightly 开跑",
+    "React Native **0.88.0-rc.0**（9/8）进入 RC：DevTools 新增性能截图与 WebSocket 事件检查，移除未公开的 Touchable 导出",
+    "Flutter stable 渠道连续热修复 **3.47.3**（9/9）、**3.47.4**（9/11）；beta **3.48.0-0.5.pre** 把 native assets 最低 iOS 提到 15",
+    "uni-app **3.0.0 Alpha**（9/9）、Taro **4.2.2 beta.3/beta.4**（9/8 同日双发）继续为多端编译迭代蓄力",
+    "趋势面：各方案 npm/cargo 下载量连续第二周回落（-24.9% ~ -31.5%，ISO 周同口径）；npm 统计数据存在 12%–21% 的回溯上修，最新一周跌幅或被高估"
+  ],
+  "insights": [
+    "Kotlin 2.4.20 正式版 9/7 发布（距离 9/2 的 RC3 仅一周，上期预告命中）：标准库支持协程堆栈跟踪恢复、新增集合相等性与唯一性检查函数、新增 kotlin.test 断言重载；Kotlin/Native 新增 Swift 导出能力、改进 klib 增量编译并自动生成 SwiftPM 依赖所需的 Package.swift；Kotlin/Wasm 支持 Wasmtime 与新编译模式，Kotlin/JS 新增浏览器测试 DSL；Gradle 侧支持 9.7.0。同周 Compose Multiplatform 1.13.0-alpha01（9/10）开启 1.13 线，桌面端 AppCDS/AOT 可显著加快启动，Skottie 从 Skiko 核心二进制中剥离。",
+    "Tauri 发布首个 v3 预览 tauri v3.0.0-alpha.0（9/13，tauri / tauri-build / tauri-cli / tauri-macros / tauri-runtime-wry / tauri-runtime-cef 等同一批发版），核心破坏性变更：CLI 改为从应用清单的 tauri-runtime-wry / tauri-runtime-cef 依赖推断 WebView 运行时，取代 tauri 已移除的 cef feature —— Debian/RPM 的 webkit2gtk 依赖与 Windows 安装器的 WebView2 步骤仅在 wry 模式下注入。",
+    "Electron 三线并行：44.3.0、42.11.3（9/8）与 43.7.0（9/10）三个稳定分支同步发版，45.0.0-alpha.5（9/7）/alpha.6（9/10）推进，46.0.0 已开始每日 nightly。本轮主线是 File System Access 权限按请求文档作用域化（来源最后一个页面关闭即重置授权）、webRequest 与协议处理器新增 initiatorOrigin、DownloadItem.getInitiatorOrigin()，以及新增 ELECTRON_DEBUG_DRAGGABLE_REGIONS 调试开关。",
+    "React Native 0.88.0-rc.0（9/8）进入 RC（上期预告命中）：DevTools 新增实验性性能截图、新增 Page.captureScreenshot 命令（EXPERIMENTAL）与 Network 面板 WebSocket 事件检查（CANARY）；iOS TurboModules 新增带显式字节所有权契约的 RCTArrayBuffer；破坏性变更移除未公开的 Touchable 根导出；0.89.0 nightly 线已启动。",
+    "趋势面：本周各方案 npm/cargo 下载量继续回落，React Native -28.0%、Tauri -31.5%、Electron -25.5%、uni-app -24.9%、Taro -29.9%（9/7–9/13 vs 8/31–9/6，ISO 周同口径）。但需注意 npm 下载统计会回溯修正：8/31 那一周在上期报告（9/6 抓取）中为 React Native 10,583,619、Tauri 1,738,665，本次同一窗口已分别修正为 11,911,226（+12.5%）、2,022,527（+16.3%），各方案普遍上修 12%–21%。因此最近一周的跌幅存在被高估的成分，周环比宜结合更长周期判断。"
+  ],
+  "nextWeek": "关注点：(1) Tauri v3.0.0 后续 alpha 的运行时迁移细节与社区反馈，v3 是否还会带来更多破坏性变更；(2) Kotlin 2.4.20 之后的 2.4.x 补丁节奏，以及 Compose Multiplatform 1.13.0 稳定版能否跟进；(3) React Native 0.88.0 正式版发布与 0.89 nightly 的 New Architecture 走向；(4) Electron 45.0.0 是否进入 beta、43.x/42.x 维护分支的收尾节奏；(5) 连续两周回落后各方案下载量能否企稳。",
+  "frameworks": {
+    "flutter": {
+      "intro": "stable 渠道 9/9、9/11 连续发布两个热修复（3.47.3、3.47.4），3.48.0 仍在 beta（3.48.0-0.5.pre，9/11），native assets 最低支持的 iOS 版本提升到 15。日期口径为官方 release 归档（flutter_infra_release）。",
+      "versions": [
+        {
+          "version": "3.47.4",
+          "date": "2026-09-11",
+          "pre": false,
+          "cats": {
+            "修复": ["stable 渠道热修复（cherry-pick）：flutter_tools 在测试中安全处理非 JSON 消息"]
+          }
+        },
+        {
+          "version": "3.47.3",
+          "date": "2026-09-09",
+          "pre": false,
+          "cats": {
+            "修复": ["stable 渠道热修复（cherry-pick）：flutter-3.47-candidate.0 同步 engine.version"]
+          }
+        },
+        {
+          "version": "3.48.0-0.5.pre",
+          "date": "2026-09-11",
+          "pre": true,
+          "cats": {
+            "变更": ["beta 渠道：native assets 最低支持的 iOS 版本由 13 提升到 15"]
+          }
+        }
+      ]
+    },
+    "react-native": {
+      "intro": "0.88.0 首个 RC（9/8）落地，0.89.0 nightly 线同步启动；生态继续围绕 New Architecture / Bridgeless 演进。",
+      "versions": [
+        {
+          "version": "0.88.0-rc.0",
+          "date": "2026-09-08",
+          "pre": true,
+          "cats": {
+            "新增": [
+              "React Native DevTools：新增实验性性能截图支持，Page.captureScreenshot 命令进入 EXPERIMENTAL 通道，用户与 agent 均可截取应用截图",
+              "React Native DevTools：Network 面板支持检查 WebSocket 事件（CANARY 通道）",
+              "iOS TurboModules：新增 RCTArrayBuffer，即 JS ArrayBuffer 的 ObjC 表示，带显式字节所有权契约",
+              "Text：fontVariationSettings 支持对象语法",
+              "新增 enableImageTransparentTintColor 与 enableMountingCoordinatorPullModelAndroid 两个特性开关",
+              "JavaScript API：弃用 react-native/Libraries/Core/InitializeCore，改用 react-native/setup-env",
+              "TypeScript：补齐 LogBox.isInstalled()/clearAllLogs()、FlatList strictMode、requestIdleCallback/cancelIdleCallback 等声明"
+            ],
+            "变更": [
+              "C++：新增 <React/FeatureFlags.h>、<React/RendererBridging.h>、<React/Timing.h> 三个公共伞头文件",
+              "Android：网络请求默认 User-Agent 携带应用名与版本，与 iOS 对齐"
+            ],
+            "破坏性": [
+              "移除未公开的 Touchable 根导出；若以 Touchable 作为类型扩展，请改用 ViewProps"
+            ]
+          }
+        }
+      ]
+    },
+    "kmp": {
+      "intro": "Kotlin 2.4.20 正式版（9/7）落地，同周 Compose Multiplatform 1.13.0-alpha01（9/10）开启 1.13 线。",
+      "versions": [
+        {
+          "version": "2.4.20",
+          "date": "2026-09-07",
+          "pre": false,
+          "cats": {
+            "新增": [
+              "标准库：支持协程堆栈跟踪恢复；新增集合元素相等性与唯一性检查函数；新增 kotlin.test 断言重载",
+              "Kotlin/Native：新增 Swift 导出能力，klib 增量编译改进，为 SwiftPM 依赖自动生成 Package.swift",
+              "Kotlin/Wasm：Kotlin Gradle 插件支持 Wasmtime，新增编译模式，lambda 与函数接口的二进制体积缩减，伴生对象初始化顺序改进",
+              "Kotlin/JS：新增浏览器测试 DSL，支持把挂起 lambda 导出为 async 函数，导出数据类的合成函数可导出性更一致",
+              "Gradle：支持 Gradle 9.7.0，Problems API 报告改进；构建工具 API 新增 Kotlin/JS、Kotlin/Wasm 与 metadata 目标"
+            ],
+            "变更": [
+              "Kotlin 编译器：运行器命令由 kotlin 改为 kotlinr，并提供独立的 native image",
+              "Kotlin/Wasm：@JsFun 声明中顶层 require() 调用的行为变更"
+            ]
+          }
+        },
+        {
+          "version": "1.13.0-alpha01",
+          "date": "2026-09-10",
+          "pre": true,
+          "cats": {
+            "新增": [
+              "Compose Multiplatform 1.13 线首个 Alpha：桌面端支持 AppCDS 与 AOT，可显著加快应用启动",
+              "Web：ComposeViewportConfiguration 不再标注为实验性",
+              "多平台：新增 mediaQuery 支持，可按设备特征调整 Composable",
+              "iOS：支持基于无障碍设置的 Dynamic Type 字体缩放；使用原生输入框时可配置 spellCheckingType",
+              "HTML 库：新增 StyleScope.inset 扩展函数"
+            ],
+            "变更": [
+              "桌面端：AlignedToScreen / CenteredOnScreen 更名为 AlignedToScreenAvailableBounds / CenteredInScreenBounds，后者改为真正居中（忽略 insets）"
+            ],
+            "破坏性": [
+              "Android：最低支持的 SDK 由更低版本提升到 24",
+              "多平台：Skottie 不再包含在 Skiko 核心二进制中，需显式引入 org.jetbrains.skiko:skiko-skottie（桌面端另需 skiko-skottie-awt-runtime-all）",
+              "Gradle 插件：删除已废弃的 compose.web.targets(...) API"
+            ]
+          }
+        }
+      ]
+    },
+    "tauri": {
+      "intro": "在 crates.io 主 crate 稳定版 v2.11.5（npm CLI v2.11.4）之上，9/13 发布首个 v3 预览 tauri v3.0.0-alpha.0，一次性覆盖 tauri、tauri-build、tauri-cli、tauri-macros、tauri-runtime-wry / cef 等组件。",
+      "versions": [
+        {
+          "version": "3.0.0-alpha.0",
+          "date": "2026-09-13",
+          "pre": true,
+          "cats": {
+            "新增": [
+              "首个 Tauri v3 Alpha：tauri / tauri-build / tauri-codegen / tauri-macros / tauri-plugin / tauri-runtime / tauri-runtime-wry / tauri-runtime-cef / tauri-utils / @tauri-apps/api / @tauri-apps/cli 同一批次发版"
+            ],
+            "修复": [
+              "CLI 解析构建目标时遵循 CARGO_BUILD_TARGET 环境变量，优先级与 Cargo 一致（高于 .cargo/config.toml 的 build.target，#15778）",
+              "捕获的命令失败时，错误信息中包含其 stderr"
+            ],
+            "破坏性": [
+              "CLI 改为从应用清单的 tauri-runtime-wry / tauri-runtime-cef 依赖推断 WebView 运行时（wry、CEF 或其他），取代 tauri 已移除的 cef feature",
+              "Debian/RPM 包的 webkit2gtk 依赖与 Windows 安装器的 WebView2 安装步骤，仅在应用使用 wry 时注入；CEF 相关文件、代码签名授权与 macOS 开发流程仅在应用使用 CEF 时生效；其他运行时不再做运行时相关处理",
+              "应用与插件模板改为添加 tauri-runtime-wry 依赖，并通过 tauri::Builder::default().runtime(tauri_runtime_wry::Wry::default()) 选择运行时"
+            ]
+          }
+        }
+      ]
+    },
+    "electron": {
+      "intro": "44.3.0、43.7.0、42.11.3 三个稳定分支同周发版，45.0.0-alpha.5/alpha.6 持续推进，46.0.0 已开始每日 nightly 构建。",
+      "versions": [
+        {
+          "version": "44.3.0",
+          "date": "2026-09-08",
+          "pre": false,
+          "cats": {
+            "新增": [
+              "新增 ELECTRON_DEBUG_DRAGGABLE_REGIONS 环境变量，可在未打包应用中可视化并记录可拖拽区域，便于调试自定义标题栏"
+            ],
+            "修复": [
+              "File System Access 权限请求与 file-system-access-restricted 事件改为作用于发起请求的文档，来源最后一个页面关闭时重置授权，内存会话中写权限可用",
+              "修正 macOS 上 Ctrl+Y 无法恢复被 Ctrl+K 删除文本的问题",
+              "修正 Linux 上 Flatpak / Snap 沙箱中托盘图标不显示的问题",
+              "修正部分 Windows 系统上 app.getGPUInfo('complete') 会让 GPU 进程卡住数秒的问题"
+            ]
+          }
+        },
+        {
+          "version": "43.7.0",
+          "date": "2026-09-10",
+          "pre": false,
+          "cats": {
+            "新增": [
+              "webRequest 与协议处理器请求新增 initiatorOrigin，新增 DownloadItem.getInitiatorOrigin()，will-download 与 preconnect 会话事件新增末尾 frame 参数",
+              "新增 ELECTRON_DEBUG_DRAGGABLE_REGIONS 环境变量"
+            ],
+            "修复": [
+              "File System Access 权限按请求文档作用域化（与 42/44/45 同步）",
+              "修正 session.setPermissionCheckHandler 在子框架发起 hid/usb 检查时收到顶层 origin 与空 webContents 的问题"
+            ]
+          }
+        },
+        {
+          "version": "42.11.3",
+          "date": "2026-09-08",
+          "pre": false,
+          "cats": {
+            "修复": [
+              "File System Access 权限请求与 file-system-access-restricted 事件按请求文档作用域化，来源关闭页面时重置授权（与 43/44/45 同步）",
+              "修正 session.setPermissionCheckHandler 在子框架发起 hid/usb 检查时收到顶层 origin 与空 webContents 的问题",
+              "修正 WebContents 销毁后 console-message 监听器调用 on()/removeListener()/removeAllListeners() 抛 “Object has been destroyed” 的问题",
+              "修正 Linux 上在其他线程读取环境变量时写入 process.env 导致的崩溃，以及 worker 线程退出时的内存泄漏"
+            ]
+          }
+        },
+        {
+          "version": "45.0.0-alpha.6",
+          "date": "2026-09-10",
+          "pre": true,
+          "cats": {
+            "新增": [
+              "webRequest 与协议处理器新增 initiatorOrigin，新增 DownloadItem.getInitiatorOrigin()，will-download 与 preconnect 新增 frame 参数（与 43/44 同步）",
+              "新增 ELECTRON_DEBUG_DRAGGABLE_REGIONS 环境变量（与 43/44 同步）"
+            ],
+            "修复": [
+              "protocol.registerSchemesAsPrivileged() 新增校验，拒绝不符合 RFC 3986 URI scheme 语法的协议名",
+              "修正 macOS 上 Ctrl+Y 无法恢复被 Ctrl+K 删除文本的问题（与 44 同步）",
+              "修正 Window Controls Overlay 的 CSS 环境变量与 navigator.windowControlsOverlay 相关问题"
+            ]
+          }
+        },
+        {
+          "version": "45.0.0-alpha.5",
+          "date": "2026-09-07",
+          "pre": true,
+          "cats": {
+            "修复": [
+              "File System Access 权限按请求文档作用域化（与 43 同步）",
+              "修正 Linux 上 Flatpak / Snap 沙箱中托盘图标不显示的问题（与 44 同步）",
+              "修正部分 Windows 系统上 app.getGPUInfo('complete') 卡住 GPU 进程数秒的问题（与 44 同步）",
+              "修正 session.setPermissionCheckHandler 在子框架发起 hid/usb 检查时收到顶层 origin 与空 webContents 的问题"
+            ]
+          }
+        }
+      ]
+    },
+    "uni-app": {
+      "intro": "本周无正式版本发布（当前最新 2.0.2-5020420260813001）；9/9 推送 3.0.0 分支 Alpha 构建，围绕多端编译能力持续演进。版本信息来自 npm 发布记录。",
+      "versions": [
+        {
+          "version": "3.0.0-alpha-1000920260909822",
+          "date": "2026-09-09",
+          "pre": true,
+          "cats": {
+            "变更": [
+              "新一代 3.0.0 分支 Alpha 构建，继续打磨小程序 / H5 / App 多端编译能力"
+            ]
+          }
+        }
+      ]
+    },
+    "taro": {
+      "intro": "本周无正式版本发布（当前最新 v4.2.1）；9/8 同日连发 4.2.2 的 beta.3 与 beta.4 预发布构建。版本信息来自 npm 发布记录。",
+      "versions": [
+        {
+          "version": "4.2.2-beta.4",
+          "date": "2026-09-08",
+          "pre": true,
+          "cats": {
+            "变更": [
+              "4.2.2 第四个 Beta 构建，多端编译与依赖升级的预发布"
+            ]
+          }
+        },
+        {
+          "version": "4.2.2-beta.3",
+          "date": "2026-09-08",
+          "pre": true,
+          "cats": {
+            "变更": [
+              "4.2.2 第三个 Beta 构建"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

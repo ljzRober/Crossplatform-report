@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0b0f14;color:#e7edf3;font-family:'Microsoft YaHei','PingFang SC',Arial,sans-serif;width:920px;padding:36px 40px 28px}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(52,211,153,.14);border:1px solid #1c5c39;color:#34d399;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+    .badge i{width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block}
+    h1{font-size:38px;font-weight:800;margin:18px 0 6px;letter-spacing:.5px}
+    .sub{font-size:17px;color:#8b98a5;margin-bottom:8px}
+    .rule{height:3px;width:74px;background:#34d399;border-radius:3px;margin:18px 0 26px}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .card{background:#141c25;border:1px solid #223041;border-radius:14px;padding:16px}
+    .card .k{font-size:12px;color:#8b98a5;margin-bottom:8px}
+    .card .v{font-size:26px;font-weight:800;color:#4ade80}
+    .card .s{font-size:11px;color:#5c6b78;margin-top:6px}
+    .sec{display:flex;align-items:baseline;gap:10px;margin:34px 0 18px}
+    .sec .en{color:#34d399;font-size:12px;font-weight:700;letter-spacing:1px}
+    .sec .cn{font-size:22px;font-weight:700}
+    .sec .note{color:#8b98a5;font-size:12px;margin-left:auto}
+    .panel{background:#10161d;border:1px solid #223041;border-radius:14px;padding:18px}
+    .legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:8px}
+    .legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cdd6df}
+    .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+    .legend b{color:#e7edf3;font-weight:600}
+    svg{width:100%;height:auto;display:block}
+    .fws{display:flex;flex-direction:column;gap:18px}
+    .fw{--c:#34d399;background:#141c25;border:1px solid #223041;border-left:5px solid var(--c);border-radius:14px;padding:22px 26px}
+    .fw-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+    .fw-head .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+    .fw-head h3{font-size:20px;font-weight:800;flex:1}
+    .fw-head .ver{font-size:13px;color:#4ade80;font-weight:700;white-space:nowrap}
+    .fw-head .ver.none{color:#5c6b78;font-weight:400}
+    .fw-head .ver em{font-style:normal;color:#fbbf24;font-size:10px;border:1px solid #fbbf24;border-radius:4px;padding:0 4px;margin-left:4px}
+    .meta{color:#8b98a5;font-size:13px;margin-bottom:14px}
+    .zh{color:#dbe4ec;font-size:15px;line-height:1.95}
+    .verblock{margin-top:14px;padding:14px 16px;background:rgba(255,255,255,.03);border:1px solid #1c2836;border-radius:12px}
+    .verblock:first-child{margin-top:2px}
+    .vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .vtag{font-weight:800;font-size:15px}
+    .vtag em{font-style:normal;color:#fbbf24;font-size:10px;border:1px solid #fbbf24;border-radius:4px;padding:0 4px;margin-left:4px}
+    .vd{color:#8b98a5;font-size:12px}
+    .cat{display:flex;gap:10px;align-items:flex-start;margin:7px 0;font-size:13px;color:#cdd6df}
+    .cat .it{flex:1;line-height:1.75}
+    .pill{flex:none;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;min-width:46px;text-align:center}
+    .pill.add{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.4)}
+    .pill.fix{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.4)}
+    .pill.change{background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.4)}
+    .pill.break{background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.4)}
+    .pill.other{background:rgba(167,139,250,.14);color:#a78bfa;border:1px solid rgba(167,139,250,.4)}
+    .utable{width:100%;border-collapse:collapse;font-size:13px}
+    .utable th{color:#8b98a5;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid #223041}
+    .utable td{padding:10px;border-bottom:1px solid #16202b;vertical-align:middle}
+    .utable td.num{color:#4ade80;font-weight:700;font-variant-numeric:tabular-nums}
+    .utable td.extra{color:#5c6b78;font-size:12px}
+    .utable .dot2{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+    .callout{background:rgba(52,211,153,.08);border:1px solid #1c5c39;border-radius:14px;padding:18px;margin-top:28px}
+    .callout h4{color:#34d399;font-size:15px;margin-bottom:10px}
+    .callout li{color:#cdd6df;font-size:13px;margin:6px 0 6px 18px}
+    footer{color:#5c6b78;font-size:11px;margin-top:26px;padding-top:12px;border-top:1px solid #223041;display:flex;justify-content:space-between}
+  </style></head><body>
+    <div class="badge"><i></i>9月7日 — 9月13日 · 2026-W37</div>
+    <h1>前端跨端技术周报</h1>
+    <div class="sub">7 大跨端框架本周更新 · 一图看懂</div>
+    <div class="rule"></div>
+    <div class="cards">
+    <div class="card"><div class="k">本周发布版本</div><div class="v">15</div><div class="s">覆盖 7 个框架</div></div>
+    <div class="card"><div class="k">最活跃框架</div><div class="v">Electron</div><div class="s">本周 5 个版本</div></div>
+    <div class="card"><div class="k">下载量最大框架</div><div class="v">React Native</div><div class="s">本周 8,574,962</div></div>
+    <div class="card"><div class="k">更新框架</div><div class="v">7/7</div><div class="s">本周有发布</div></div>
+  </div>
+
+    <div class="sec"><span class="en">TREND</span><span class="cn">各跨端方案使用趋势</span><span class="note">npm 口径 · 首周=100 · 近 8 周</span></div>
+    <div class="panel"><div class="legend"><span><i style="background:#61DAFB"></i>React Native</span><span><i style="background:#47848F"></i>Electron</span><span><i style="background:#2B9939"></i>uni-app</span><span><i style="background:#1478FF"></i>Taro</span></div><svg viewBox="0 0 840 320" xmlns="http://www.w3.org/2000/svg"><line x1="48" y1="153.5162481726818" x2="820" y2="153.5162481726818" stroke="#1c5c39" stroke-dasharray="4 4"/><text x="40" y="157.5162481726818" text-anchor="end" font-size="11" fill="#34d399">100</text><line x1="48" y1="278.64869016964104" x2="820" y2="278.64869016964104" stroke="#1c2836"/><text x="40" y="282.64869016964104" text-anchor="end" font-size="11" fill="#5c6b78">60</text><line x1="48" y1="216.08246917116142" x2="820" y2="216.08246917116142" stroke="#1c2836"/><text x="40" y="220.08246917116142" text-anchor="end" font-size="11" fill="#5c6b78">80</text><line x1="48" y1="153.5162481726818" x2="820" y2="153.5162481726818" stroke="#1c2836"/><line x1="48" y1="90.95002717420219" x2="820" y2="90.95002717420219" stroke="#1c2836"/><text x="40" y="94.95002717420219" text-anchor="end" font-size="11" fill="#5c6b78">120</text><line x1="48" y1="28.383806175722572" x2="820" y2="28.383806175722572" stroke="#1c2836"/><text x="40" y="32.38380617572257" text-anchor="end" font-size="11" fill="#5c6b78">140</text><text x="96.25" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">07-20</text><text x="192.75" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">07-27</text><text x="289.25" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">08-03</text><text x="385.75" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">08-10</text><text x="482.25" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">08-17</text><text x="578.75" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">08-24</text><text x="675.25" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">08-31</text><text x="771.75" y="310" text-anchor="middle" font-size="11" fill="#5c6b78">09-07</text><path d="M96.3,153.5 L192.8,131.1 L289.3,124.7 L385.8,154.2 L482.3,91.9 L578.8,69.6 L675.3,110.2 L771.8,209.9" fill="none" stroke="#61DAFB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="771.75" cy="209.9241585151113" r="3.6" fill="#61DAFB"/><path d="M96.3,153.5 L192.8,135.4 L289.3,114.3 L385.8,163.6 L482.3,118.8 L578.8,87.6 L675.3,114.0 L771.8,203.9" fill="none" stroke="#47848F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="771.75" cy="203.87813737510558" r="3.6" fill="#47848F"/><path d="M96.3,153.5 L192.8,130.8 L289.3,118.5 L385.8,177.0 L482.3,166.5 L578.8,102.4 L675.3,144.3 L771.8,224.6" fill="none" stroke="#2B9939" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="771.75" cy="224.55019571223315" r="3.6" fill="#2B9939"/><path d="M96.3,153.5 L192.8,162.1 L289.3,137.3 L385.8,253.8 L482.3,170.0 L578.8,155.7 L675.3,180.4 L771.8,266.0" fill="none" stroke="#1478FF" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="771.75" cy="265.96140520388" r="3.6" fill="#1478FF"/></svg>
+    <div style="margin-top:8px;color:#5c6b78;font-size:11px">口径 = npm 下载量（各方案自身发行数据）；Tauri 走 cargo、Flutter/KMP 走 Stars，见上方「使用量口径」表</div></div>
+
+    <div class="sec"><span class="en">USAGE</span><span class="cn">各方案使用量口径</span><span class="note">数据源不同，逐项标明</span></div>
+    <div class="panel"><table class="utable"><thead><tr><th>方案</th><th>口径 / 数据源</th><th>本周期</th><th>说明</th></tr></thead><tbody><tr><td><span class="dot2" style="background:#02569B"></span>Flutter</td><td>GitHub Stars（关注度）</td><td class="num">178,935</td><td class="extra">无公开周下载 API</td></tr><tr><td><span class="dot2" style="background:#61DAFB"></span>React Native</td><td>npm 周下载量</td><td class="num">8,574,962</td><td class="extra">周环比 -28%</td></tr><tr><td><span class="dot2" style="background:#7F52FF"></span>Kotlin Multiplatform</td><td>GitHub Stars（关注度）</td><td class="num">53,411</td><td class="extra">无公开周下载 API</td></tr><tr><td><span class="dot2" style="background:#24C8DB"></span>Tauri</td><td>cargo 下载量（近90天）</td><td class="num">11,644,334</td><td class="extra">累计 30,514,451</td></tr><tr><td><span class="dot2" style="background:#47848F"></span>Electron</td><td>npm 周下载量</td><td class="num">4,445,773</td><td class="extra">周环比 -25.5%</td></tr><tr><td><span class="dot2" style="background:#2B9939"></span>uni-app</td><td>npm 周下载量</td><td class="num">27,807</td><td class="extra">周环比 -24.9%</td></tr><tr><td><span class="dot2" style="background:#1478FF"></span>Taro</td><td>npm 周下载量</td><td class="num">16,764</td><td class="extra">周环比 -29.9%</td></tr></tbody></table></div>
+
+    <div class="sec"><span class="en">CHANGELOG</span><span class="cn">本周更新内容</span><span class="note">各框架本周更新（主体）</span></div>
+    <div class="fws"><section class="fw" style="--c:#02569B"><div class="fw-head"><span class="dot"></span><h3>Flutter</h3><span class="ver">3 个版本</span></div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#02569B">v3.47.4</span><span class="vd">2026-09-11</span></div>
+        <div class="cat"><span class="pill fix">修复</span><span class="it">stable 渠道热修复（cherry-pick）：flutter_tools 在测试中安全处理非 JSON 消息</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#02569B">v3.47.3</span><span class="vd">2026-09-09</span></div>
+        <div class="cat"><span class="pill fix">修复</span><span class="it">stable 渠道热修复（cherry-pick）：flutter-3.47-candidate.0 同步 engine.version</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#02569B">v3.48.0-0.5.pre <em>pre</em></span><span class="vd">2026-09-11</span></div>
+        <div class="cat"><span class="pill change">变更</span><span class="it">beta 渠道：native assets 最低支持的 iOS 版本由 13 提升到 15</span></div>
+      </div></section><section class="fw" style="--c:#61DAFB"><div class="fw-head"><span class="dot"></span><h3>React Native</h3><span class="ver">1 个版本</span></div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#61DAFB">v0.88.0-rc.0 <em>pre</em></span><span class="vd">2026-09-08</span></div>
+        <div class="cat"><span class="pill add">新增</span><span class="it">React Native DevTools：新增实验性性能截图支持，Page.captureScreenshot 命令进入 EXPERIMENTAL 通道，用户与 agent 均可截取应用截图；React Native DevTools：Network 面板支持检查 WebSocket 事件（CANARY 通道）；iOS TurboModules：新增 RCTArrayBuffer，即 JS ArrayBuffer 的 ObjC 表示，带显式字节所有权契约；Text：fontVariationSettings 支持对象语法；新增 enableImageTransparentTintColor 与 enableMountingCoordinatorPullModelAndroid 两个特性开关；JavaScript API：弃用 react-native/Libraries/Core/InitializeCore，改用 react-native/setup-env；TypeScript：补齐 LogBox.isInstalled()/clearAllLogs()、FlatList strictMode、requestIdleCallback/cancelIdleCallback 等声明</span></div><div class="cat"><span class="pill change">变更</span><span class="it">C++：新增 &lt;React/FeatureFlags.h&gt;、&lt;React/RendererBridging.h&gt;、&lt;React/Timing.h&gt; 三个公共伞头文件；Android：网络请求默认 User-Agent 携带应用名与版本，与 iOS 对齐</span></div><div class="cat"><span class="pill break">破坏性</span><span class="it">移除未公开的 Touchable 根导出；若以 Touchable 作为类型扩展，请改用 ViewProps</span></div>
+      </div></section><section class="fw" style="--c:#7F52FF"><div class="fw-head"><span class="dot"></span><h3>Kotlin Multiplatform</h3><span class="ver">2 个版本</span></div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#7F52FF">v2.4.20</span><span class="vd">2026-09-07</span></div>
+        <div class="cat"><span class="pill add">新增</span><span class="it">标准库：支持协程堆栈跟踪恢复；新增集合元素相等性与唯一性检查函数；新增 kotlin.test 断言重载；Kotlin/Native：新增 Swift 导出能力，klib 增量编译改进，为 SwiftPM 依赖自动生成 Package.swift；Kotlin/Wasm：Kotlin Gradle 插件支持 Wasmtime，新增编译模式，lambda 与函数接口的二进制体积缩减，伴生对象初始化顺序改进；Kotlin/JS：新增浏览器测试 DSL，支持把挂起 lambda 导出为 async 函数，导出数据类的合成函数可导出性更一致；Gradle：支持 Gradle 9.7.0，Problems API 报告改进；构建工具 API 新增 Kotlin/JS、Kotlin/Wasm 与 metadata 目标</span></div><div class="cat"><span class="pill change">变更</span><span class="it">Kotlin 编译器：运行器命令由 kotlin 改为 kotlinr，并提供独立的 native image；Kotlin/Wasm：@JsFun 声明中顶层 require() 调用的行为变更</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#7F52FF">v1.13.0-alpha01 <em>pre</em></span><span class="vd">2026-09-10</span></div>
+        <div class="cat"><span class="pill add">新增</span><span class="it">Compose Multiplatform 1.13 线首个 Alpha：桌面端支持 AppCDS 与 AOT，可显著加快应用启动；Web：ComposeViewportConfiguration 不再标注为实验性；多平台：新增 mediaQuery 支持，可按设备特征调整 Composable；iOS：支持基于无障碍设置的 Dynamic Type 字体缩放；使用原生输入框时可配置 spellCheckingType；HTML 库：新增 StyleScope.inset 扩展函数</span></div><div class="cat"><span class="pill change">变更</span><span class="it">桌面端：AlignedToScreen / CenteredOnScreen 更名为 AlignedToScreenAvailableBounds / CenteredInScreenBounds，后者改为真正居中（忽略 insets）</span></div><div class="cat"><span class="pill break">破坏性</span><span class="it">Android：最低支持的 SDK 由更低版本提升到 24；多平台：Skottie 不再包含在 Skiko 核心二进制中，需显式引入 org.jetbrains.skiko:skiko-skottie（桌面端另需 skiko-skottie-awt-runtime-all）；Gradle 插件：删除已废弃的 compose.web.targets(...) API</span></div>
+      </div></section><section class="fw" style="--c:#24C8DB"><div class="fw-head"><span class="dot"></span><h3>Tauri</h3><span class="ver">1 个版本</span></div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#24C8DB">v3.0.0-alpha.0 <em>pre</em></span><span class="vd">2026-09-13</span></div>
+        <div class="cat"><span class="pill add">新增</span><span class="it">首个 Tauri v3 Alpha：tauri / tauri-build / tauri-codegen / tauri-macros / tauri-plugin / tauri-runtime / tauri-runtime-wry / tauri-runtime-cef / tauri-utils / @tauri-apps/api / @tauri-apps/cli 同一批次发版</span></div><div class="cat"><span class="pill fix">修复</span><span class="it">CLI 解析构建目标时遵循 CARGO_BUILD_TARGET 环境变量，优先级与 Cargo 一致（高于 .cargo/config.toml 的 build.target，#15778）；捕获的命令失败时，错误信息中包含其 stderr</span></div><div class="cat"><span class="pill break">破坏性</span><span class="it">CLI 改为从应用清单的 tauri-runtime-wry / tauri-runtime-cef 依赖推断 WebView 运行时（wry、CEF 或其他），取代 tauri 已移除的 cef feature；Debian/RPM 包的 webkit2gtk 依赖与 Windows 安装器的 WebView2 安装步骤，仅在应用使用 wry 时注入；CEF 相关文件、代码签名授权与 macOS 开发流程仅在应用使用 CEF 时生效；其他运行时不再做运行时相关处理；应用与插件模板改为添加 tauri-runtime-wry 依赖，并通过 tauri::Builder::default().runtime(tauri_runtime_wry::Wry::default()) 选择运行时</span></div>
+      </div></section><section class="fw" style="--c:#47848F"><div class="fw-head"><span class="dot"></span><h3>Electron</h3><span class="ver">5 个版本</span></div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#47848F">v44.3.0</span><span class="vd">2026-09-08</span></div>
+        <div class="cat"><span class="pill add">新增</span><span class="it">新增 ELECTRON_DEBUG_DRAGGABLE_REGIONS 环境变量，可在未打包应用中可视化并记录可拖拽区域，便于调试自定义标题栏</span></div><div class="cat"><span class="pill fix">修复</span><span class="it">File System Access 权限请求与 file-system-access-restricted 事件改为作用于发起请求的文档，来源最后一个页面关闭时重置授权，内存会话中写权限可用；修正 macOS 上 Ctrl+Y 无法恢复被 Ctrl+K 删除文本的问题；修正 Linux 上 Flatpak / Snap 沙箱中托盘图标不显示的问题；修正部分 Windows 系统上 app.getGPUInfo('complete') 会让 GPU 进程卡住数秒的问题</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#47848F">v43.7.0</span><span class="vd">2026-09-10</span></div>
+        <div class="cat"><span class="pill add">新增</span><span class="it">webRequest 与协议处理器请求新增 initiatorOrigin，新增 DownloadItem.getInitiatorOrigin()，will-download 与 preconnect 会话事件新增末尾 frame 参数；新增 ELECTRON_DEBUG_DRAGGABLE_REGIONS 环境变量</span></div><div class="cat"><span class="pill fix">修复</span><span class="it">File System Access 权限按请求文档作用域化（与 42/44/45 同步）；修正 session.setPermissionCheckHandler 在子框架发起 hid/usb 检查时收到顶层 origin 与空 webContents 的问题</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#47848F">v42.11.3</span><span class="vd">2026-09-08</span></div>
+        <div class="cat"><span class="pill fix">修复</span><span class="it">File System Access 权限请求与 file-system-access-restricted 事件按请求文档作用域化，来源关闭页面时重置授权（与 43/44/45 同步）；修正 session.setPermissionCheckHandler 在子框架发起 hid/usb 检查时收到顶层 origin 与空 webContents 的问题；修正 WebContents 销毁后 console-message 监听器调用 on()/removeListener()/removeAllListeners() 抛 “Object has been destroyed” 的问题；修正 Linux 上在其他线程读取环境变量时写入 process.env 导致的崩溃，以及 worker 线程退出时的内存泄漏</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#47848F">v45.0.0-alpha.6 <em>pre</em></span><span class="vd">2026-09-10</span></div>
+        <div class="cat"><span class="pill add">新增</span><span class="it">webRequest 与协议处理器新增 initiatorOrigin，新增 DownloadItem.getInitiatorOrigin()，will-download 与 preconnect 新增 frame 参数（与 43/44 同步）；新增 ELECTRON_DEBUG_DRAGGABLE_REGIONS 环境变量（与 43/44 同步）</span></div><div class="cat"><span class="pill fix">修复</span><span class="it">protocol.registerSchemesAsPrivileged() 新增校验，拒绝不符合 RFC 3986 URI scheme 语法的协议名；修正 macOS 上 Ctrl+Y 无法恢复被 Ctrl+K 删除文本的问题（与 44 同步）；修正 Window Controls Overlay 的 CSS 环境变量与 navigator.windowControlsOverlay 相关问题</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#47848F">v45.0.0-alpha.5 <em>pre</em></span><span class="vd">2026-09-07</span></div>
+        <div class="cat"><span class="pill fix">修复</span><span class="it">File System Access 权限按请求文档作用域化（与 43 同步）；修正 Linux 上 Flatpak / Snap 沙箱中托盘图标不显示的问题（与 44 同步）；修正部分 Windows 系统上 app.getGPUInfo('complete') 卡住 GPU 进程数秒的问题（与 44 同步）；修正 session.setPermissionCheckHandler 在子框架发起 hid/usb 检查时收到顶层 origin 与空 webContents 的问题</span></div>
+      </div></section><section class="fw" style="--c:#2B9939"><div class="fw-head"><span class="dot"></span><h3>uni-app</h3><span class="ver">1 个版本</span></div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#2B9939">v3.0.0-alpha-1000920260909822 <em>pre</em></span><span class="vd">2026-09-09</span></div>
+        <div class="cat"><span class="pill change">变更</span><span class="it">新一代 3.0.0 分支 Alpha 构建，继续打磨小程序 / H5 / App 多端编译能力</span></div>
+      </div></section><section class="fw" style="--c:#1478FF"><div class="fw-head"><span class="dot"></span><h3>Taro</h3><span class="ver">2 个版本</span></div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#1478FF">v4.2.2-beta.4 <em>pre</em></span><span class="vd">2026-09-08</span></div>
+        <div class="cat"><span class="pill change">变更</span><span class="it">4.2.2 第四个 Beta 构建，多端编译与依赖升级的预发布</span></div>
+      </div><div class="verblock">
+        <div class="vhead"><span class="vtag" style="color:#1478FF">v4.2.2-beta.3 <em>pre</em></span><span class="vd">2026-09-08</span></div>
+        <div class="cat"><span class="pill change">变更</span><span class="it">4.2.2 第三个 Beta 构建</span></div>
+      </div></section></div>
+
+    <div class="callout"><h4>本期要点</h4><ul><li>Electron 本周发布 5 个版本（含预发布），为主要更新来源</li><li>React Native 下载量最大（本周 8,574,962），周环比 -28%</li><li>本周共 7 个框架有发布，整体聚焦 Electron 生态</li></ul></div>
+
+    <footer><span>数据来源：GitHub Releases / npm downloads / GitHub Stars · 生成于 2026-09-13</span><span>第 2026-W37 周</span></footer>
+  </body></html>
