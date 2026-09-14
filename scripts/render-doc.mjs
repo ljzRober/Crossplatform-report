@@ -47,7 +47,13 @@ function bulletNotes(notes) {
 
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  const now = new Date();
+  // 可选 --date YYYY-MM-DD：以该日作为「报告截止日」，用于周号、文件名与日期范围；默认今天
+  const dateArgIdx = process.argv.findIndex((a) => a === '--date');
+  let now = new Date();
+  if (dateArgIdx > -1 && process.argv[dateArgIdx + 1]) {
+    const d = new Date(process.argv[dateArgIdx + 1] + 'T00:00:00Z');
+    if (!Number.isNaN(d.getTime())) now = d;
+  }
   const week = `${now.getUTCFullYear()}-W${String(isoWeek(now)).padStart(2, '0')}`;
   const weekDir = join(WEEKLY, week);
   await mkdir(weekDir, { recursive: true });
@@ -66,6 +72,10 @@ async function main() {
   // 中文更新内容（半自动：AI/人撰写于 content/<周>.zh.json）
   const zhCandidates = (await readdir(CONTENT)).filter((f) => f.endsWith('.zh.json')).sort().reverse();
   const zh = zhCandidates.length ? JSON.parse(await readFile(join(CONTENT, zhCandidates[0]), 'utf8')) : { frameworks: {} };
+  // 可选：人工/AI 撰写的速览、趋势解读、下周预告（缺失时用占位提示）
+  const zhTldr = Array.isArray(zh.tldr) && zh.tldr.length ? zh.tldr : null;
+  const zhInsights = Array.isArray(zh.insights) && zh.insights.length ? zh.insights : null;
+  const zhNextWeek = zh.nextWeek ? String(zh.nextWeek).trim() : '';
 
   const date = now.toISOString().slice(0, 10);
   const fmtd = (d) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
@@ -80,12 +90,16 @@ async function main() {
   // TL;DR 占位（半自动：留给人工）
   md.push('## 本期速览 (TL;DR)');
   md.push('');
-  md.push('> 下面是为 AI 生成的速度，请人工校对/润色后发布。');
+  md.push('> 以下速览由 AI 生成，请人工校对/润色后发布。');
   md.push('');
   const notable = releases.frameworks
     .flatMap((f) => (f.releases || []).map((r) => `- ${f.name} **${r.tag}**(${r.published})${r.prerelease ? ' [pre]' : ''}`))
     .slice(0, 12);
-  md.push(notable.length ? notable.join('\n') : '- 本周暂无正式版本更新');
+  if (zhTldr) {
+    md.push(zhTldr.map((t) => `- ${t}`).join('\n'));
+  } else {
+    md.push(notable.length ? notable.join('\n') : '- 本周暂无正式版本更新');
+  }
   md.push('');
 
   // 一图流
@@ -177,15 +191,23 @@ async function main() {
   }
   md.push('');
 
-  // 观察与趋势（留给人工）
+  // 观察与趋势（可选 zh.insights，缺失时留给人工）
   md.push('## 观察与趋势解读');
   md.push('');
-  md.push('> 【人工】这里结合本周 release 与数据，写 2-3 条趋势判断。');
+  if (zhInsights) {
+    md.push(zhInsights.map((t) => `- ${t}`).join('\n'));
+  } else {
+    md.push('> 【人工】这里结合本周 release 与数据，写 2-3 条趋势判断。');
+  }
   md.push('');
 
   md.push('## 下周预告');
   md.push('');
-  md.push('> 【人工】下周关注点/预期里程碑。');
+  if (zhNextWeek) {
+    md.push(zhNextWeek);
+  } else {
+    md.push('> 【人工】下周关注点/预期里程碑。');
+  }
   md.push('');
 
   const file = join(weekDir, `${week}.md`);

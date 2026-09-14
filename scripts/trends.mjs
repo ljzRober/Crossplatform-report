@@ -17,7 +17,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const CONFIG = join(ROOT, 'config', 'frameworks.json');
 const DATA_DIR = join(ROOT, 'data');
-const today = new Date().toISOString().slice(0, 10);
+// 可选 --date YYYY-MM-DD：以该日作为「报告截止日」，用于抓取与环比；默认今天
+const dateArgIdx = process.argv.findIndex((a) => a === '--date');
+let now = new Date();
+if (dateArgIdx > -1 && process.argv[dateArgIdx + 1]) {
+  const d = new Date(process.argv[dateArgIdx + 1] + 'T00:00:00Z');
+  if (!Number.isNaN(d.getTime())) now = d;
+}
+const today = now.toISOString().slice(0, 10);
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 
 const argIdx = process.argv.findIndex((a) => a === '--range');
@@ -65,7 +72,7 @@ async function collectNpmRange(pkg) {
   if (!pkg) return null;
   try {
     const end = today;
-    const startD = new Date(Date.now() - RANGE_DAYS * 86400000).toISOString().slice(0, 10);
+    const startD = new Date(now.getTime() - RANGE_DAYS * 86400000).toISOString().slice(0, 10);
     const d = await fetchJson(
       `https://api.npmjs.org/downloads/range/${startD}:${end}/${encodeURIComponent(pkg)}`,
       npmHeaders(),
@@ -83,8 +90,8 @@ async function collectNpmRange(pkg) {
       .map(([label, downloads]) => ({ label, downloads }));
 
     // 本周(最近7天) vs 上周(前7天)
-    const cutoffThis = Date.now() - 6 * 86400000;
-    const cutoffLast = Date.now() - 13 * 86400000;
+    const cutoffThis = now.getTime() - 6 * 86400000;
+    const cutoffLast = now.getTime() - 13 * 86400000;
     let thisWeek = 0;
     let lastWeek = 0;
     for (const p of daily) {

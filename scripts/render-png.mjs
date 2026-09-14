@@ -19,12 +19,22 @@ const ROOT = join(__dirname, '..');
 const WEEKLY = join(ROOT, 'weekly');
 
 const ISO_WEEK = (d) => `${d.getUTCFullYear()}-W${String(Math.ceil(((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7)).padStart(2, '0')}`;
-const week = ISO_WEEK(new Date());
+// 可选 --date YYYY-MM-DD：以该日作为「报告截止日」，用于定位周 HTML/PNG；默认今天
+const dateArgIdx = process.argv.findIndex((a) => a === '--date');
+let now = new Date();
+if (dateArgIdx > -1 && process.argv[dateArgIdx + 1]) {
+  const d = new Date(process.argv[dateArgIdx + 1] + 'T00:00:00Z');
+  if (!Number.isNaN(d.getTime())) now = d;
+}
+const week = ISO_WEEK(now);
 const SRC = join(WEEKLY, week, `${week}.html`);
 const OUT = join(WEEKLY, week, `${week}.png`);
 
 const argIdx = process.argv.findIndex((a) => a === '--scale');
 const SCALE = argIdx > -1 ? Number(process.argv[argIdx + 1]) : 2; // deviceScaleFactor，2 更清晰
+// 可选 --executable-path <path>：指定 Chromium/Chrome 可执行文件（默认用 playwright 自带的）
+const exeIdx = process.argv.findIndex((a) => a === '--executable-path');
+const EXEC = exeIdx > -1 ? process.argv[exeIdx + 1] : null;
 
 async function main() {
   await mkdir(join(WEEKLY, week), { recursive: true });
@@ -42,7 +52,7 @@ async function main() {
 
   let browser;
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch(EXEC ? { executablePath: EXEC } : {});
   } catch (e) {
     console.warn('无法启动浏览器（请先 `npx playwright install chromium`）：' + e.message);
     process.exit(0);

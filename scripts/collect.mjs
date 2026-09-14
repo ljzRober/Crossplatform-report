@@ -18,9 +18,16 @@ const DATA_DIR = join(ROOT, 'data');
 // 命令行参数：--days N (默认 7) 过滤抓到的 releases 时间范围
 const argIdx = process.argv.findIndex((a) => a === '--days');
 const DAYS = argIdx > -1 ? Number(process.argv[argIdx + 1]) : 7;
-const CUTOFF = Date.now() - DAYS * 24 * 60 * 60 * 1000;
+// 可选 --date YYYY-MM-DD：以该日作为「报告截止日」，用于命名与时间过滤；默认今天
+const dateArgIdx = process.argv.findIndex((a) => a === '--date');
+let now = new Date();
+if (dateArgIdx > -1 && process.argv[dateArgIdx + 1]) {
+  const d = new Date(process.argv[dateArgIdx + 1] + 'T00:00:00Z');
+  if (!Number.isNaN(d.getTime())) now = d;
+}
+const CUTOFF = now.getTime() - DAYS * 24 * 60 * 60 * 1000;
 
-const today = new Date().toISOString().slice(0, 10);
+const today = now.toISOString().slice(0, 10);
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 
 async function fetchJson(url, headers) {

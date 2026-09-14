@@ -32,7 +32,13 @@ async function latestFile(dir, prefix) {
 
 async function main() {
   const config = JSON.parse(await readFile(CONFIG, 'utf8'));
-  const now = new Date();
+  // 可选 --date YYYY-MM-DD：以该日作为「报告截止日」，用于周号、文件名与日期范围；默认今天
+  const dateArgIdx = process.argv.findIndex((a) => a === '--date');
+  let now = new Date();
+  if (dateArgIdx > -1 && process.argv[dateArgIdx + 1]) {
+    const d = new Date(process.argv[dateArgIdx + 1] + 'T00:00:00Z');
+    if (!Number.isNaN(d.getTime())) now = d;
+  }
   const week = ISO_WEEK(now);
   const weekDir = join(WEEKLY_DIR, week);
   await mkdir(weekDir, { recursive: true });
@@ -291,13 +297,16 @@ function buildTldr({ perFw, biggest, hot }) {
   const out = [];
   if (hot) {
     const hf = perFw.find((f) => f.id === hot.id);
-    out.push(`${hot.name.split(' / ')[0]} 本周发布 ${hf.rels.length} 个版本${hf.rels.some((r) => r.prerelease) ? '（含预发布）' : ''}，为主要更新来源`);
+    // 版本数以 zh 内容为准（与顶部汇总一致），避免 GitHub 限流/无 Releases 的框架被漏计
+    const zhVers = (hf?.zh?.versions || []).filter((v) => v.version);
+    const hasPre = zhVers.length ? zhVers.some((v) => v.pre) : (hf?.rels || []).some((r) => r.prerelease);
+    out.push(`${hot.name.split(' / ')[0]} 本周发布 ${hf?.vcount || 0} 个版本${hasPre ? '（含预发布）' : ''}，为主要更新来源`);
   }
   if (biggest.name) {
     const d = biggest.npmDownloads?.deltaPct;
     out.push(`${biggest.name.split(' / ')[0]} 下载量最大（本周 ${num(biggest.npmDownloads?.thisWeek)}），周环比 ${d != null ? (d > 0 ? '+' : '') + d + '%' : '持平'}`);
   }
-  out.push(`本周共 ${perFw.filter((f) => f.rels.length).length} 个框架有发布，整体聚焦 ${hot?.name?.split(' / ')[0] || '跨端'} 生态`);
+  out.push(`本周共 ${perFw.filter((f) => f.vcount).length} 个框架有发布，整体聚焦 ${hot?.name?.split(' / ')[0] || '跨端'} 生态`);
   return out;
 }
 
